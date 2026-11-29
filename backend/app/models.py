@@ -6,7 +6,7 @@ from app.database import Base
 
 class VaultNote(Base):
     """
-    Model tabel vault_notes (Zero-Knowledge: HANYA ciphertext).
+    Model tabel vault_notes (Zero-Knowledge: HANYA ciphertext + key_hash).
     """
     __tablename__ = "vault_notes"
 
@@ -15,5 +15,6 @@ class VaultNote(Base):
     ciphertext = Column(Text, nullable=False)
     cipher_algorithm = Column(String(50), nullable=False, index=True)
     hill_matrix_size = Column(Integer, default=2, nullable=True)
+    key_hash = Column(String(64), nullable=True)  # SHA-256 sidik jari kunci rahasia
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

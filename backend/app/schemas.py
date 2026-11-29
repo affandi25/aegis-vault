@@ -18,6 +18,7 @@ class DecryptRequest(BaseModel):
     algorithm: str
     ciphertext: str = Field(..., min_length=1)
     key: Union[int, str, List[List[int]]]
+    note_id: Optional[int] = None  # ID catatan untuk verifikasi hash di database
 
 class DecryptResponse(BaseModel):
     plaintext: str
@@ -32,6 +33,7 @@ class NoteCreate(BaseModel):
     ciphertext: str = Field(..., min_length=1)
     cipher_algorithm: str
     hill_matrix_size: Optional[int] = 2
+    key_hash: Optional[str] = None  # SHA-256 hash kunci untuk validasi gembok
 
 class NoteResponse(BaseModel):
     id: int

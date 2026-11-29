@@ -21,8 +21,8 @@ export const api = {
     return await res.json();
   },
 
-  // 2. Simpan catatan baru (Zero-Knowledge: Mengirim ciphertext)
-  async createNote({ title, ciphertext, cipher_algorithm, hill_matrix_size = 2 }) {
+  // 2. Simpan catatan baru (Zero-Knowledge: Mengirim ciphertext + key_hash)
+  async createNote({ title, ciphertext, cipher_algorithm, hill_matrix_size = 2, key_hash = null }) {
     const res = await fetch(`${API_BASE_URL}/notes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -30,7 +30,8 @@ export const api = {
         title,
         ciphertext,
         cipher_algorithm: cipher_algorithm.toLowerCase(),
-        hill_matrix_size
+        hill_matrix_size,
+        key_hash
       })
     });
     if (!res.ok) {
@@ -68,20 +69,21 @@ export const api = {
     return await res.json();
   },
 
-  // 5. Minta backend melakukan dekripsi (buka brankas)
-  async decrypt({ algorithm, ciphertext, key }) {
+  // 5. Minta backend melakukan dekripsi (buka brankas) dengan validasi kunci
+  async decrypt({ algorithm, ciphertext, key, note_id = null }) {
     const res = await fetch(`${API_BASE_URL}/crypto/decrypt`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         algorithm: algorithm.toLowerCase(),
         ciphertext,
-        key
+        key,
+        note_id
       })
     });
     if (!res.ok) {
       const err = await res.json();
-      throw new Error(err.detail || 'Kunci salah atau dekripsi gagal');
+      throw new Error(err.detail || 'Kunci passkey salah! Akses ditolak.');
     }
     return await res.json();
   },

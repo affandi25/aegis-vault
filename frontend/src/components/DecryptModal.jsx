@@ -53,7 +53,8 @@ export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
       const res = await api.decrypt({
         algorithm: algo,
         ciphertext: note.ciphertext,
-        key: rawKey
+        key: rawKey,
+        note_id: note.id
       });
 
       setDecryptedText(res.plaintext);

@@ -1,5 +1,9 @@
 # pyrefly: ignore[missing-import]
-from fastapi import APIRouter, HTTPException, status
+import hashlib
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from app.database import get_db
+from app.models import VaultNote
 from app.schemas import (
     EncryptRequest, EncryptResponse,
     DecryptRequest, DecryptResponse,
@@ -11,6 +15,12 @@ from app.ciphers.playfair import playfair_encrypt, playfair_decrypt
 from app.ciphers.hill import hill_encrypt, hill_decrypt, generate_random_hill_key
 
 router = APIRouter(prefix="/api/crypto", tags=["Cryptography Engine"])
+
+def compute_key_hash(algo: str, key) -> str:
+    """Menghitung SHA-256 fingerprint dari kombinasi algoritma dan kunci."""
+    normalized_key = str(key).strip().upper() if isinstance(key, str) else str(key)
+    raw = f"{algo.lower()}:{normalized_key}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 @router.post("/encrypt", response_model=EncryptResponse)
 def encrypt_text(payload: EncryptRequest):
@@ -36,10 +46,21 @@ def encrypt_text(payload: EncryptRequest):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 @router.post("/decrypt", response_model=DecryptResponse)
-def decrypt_text(payload: DecryptRequest):
+def decrypt_text(payload: DecryptRequest, db: Session = Depends(get_db)):
     algo = payload.algorithm.lower()
     ct = payload.ciphertext
     key = payload.key
+
+    # Validasi Ketat: Jika ada note_id, verifikasi key_hash ke database
+    if payload.note_id:
+        note = db.query(VaultNote).filter(VaultNote.id == payload.note_id).first()
+        if note and note.key_hash:
+            computed_hash = compute_key_hash(algo, key)
+            if computed_hash != note.key_hash:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Kunci passkey salah! Akses ditolak."
+                )
 
     try:
         if algo == "caesar":

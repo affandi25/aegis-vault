@@ -108,12 +108,18 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
         hill_matrix_size: hillDimension
       });
 
-      // 2. Simpan catatan ke database PostgreSQL (Zero-Knowledge: HANYA ciphertext)
+      // Hitung SHA-256 key_hash sederhana di frontend untuk validasi kunci
+      const normalizedKey = typeof rawKey === 'string' ? rawKey.trim().toUpperCase() : JSON.stringify(rawKey);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${algoParam}:${normalizedKey}`));
+      const keyHashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      // 2. Simpan catatan ke database PostgreSQL (Zero-Knowledge: HANYA ciphertext + key_hash)
       const savedDbNote = await api.createNote({
         title: title.trim(),
         ciphertext: encResult.ciphertext,
         cipher_algorithm: algoParam,
-        hill_matrix_size: hillDimension
+        hill_matrix_size: hillDimension,
+        key_hash: keyHashHex
       });
 
       onSave({

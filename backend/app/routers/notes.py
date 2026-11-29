@@ -28,7 +28,8 @@ def create_note(payload: NoteCreate, db: Session = Depends(get_db)):
         title=payload.title,
         ciphertext=payload.ciphertext,
         cipher_algorithm=payload.cipher_algorithm.lower(),
-        hill_matrix_size=payload.hill_matrix_size or 2
+        hill_matrix_size=payload.hill_matrix_size or 2,
+        key_hash=payload.key_hash
     )
     db.add(new_note)
     db.commit()
