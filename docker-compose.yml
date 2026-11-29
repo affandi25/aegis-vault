@@ -1,0 +1,50 @@
+services:
+  # 1. Database PostgreSQL Service
+  db:
+    image: postgres:17-alpine
+    container_name: aegis_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: aegis_vault
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aegis_vault"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Backend FastAPI Cryptography Engine
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aegis_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:admin123@db:5432/aegis_vault
+    ports:
+      - "8000:8000"
+
+  # 3. Frontend React 3D Glassmorphism Workspace
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aegis_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:
