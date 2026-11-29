@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-[#070a13] text-slate-100 h-screen w-screen overflow-hidden antialiased;
+  }
+}
+
+/* NoteWise 3D Frosted Glassmorphism (Efek Kaca 3D Tebal, Bevel Specular, & Deep Blur) */
+.glass-sidebar-dark {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(15, 23, 42, 0.35) 75%,
+    rgba(10, 15, 30, 0.50) 100%
+  );
+  backdrop-filter: blur(52px) saturate(240%) brightness(108%);
+  -webkit-backdrop-filter: blur(52px) saturate(240%) brightness(108%);
+  border-right: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset -1px 0 1px 0 rgba(255, 255, 255, 0.15),
+    8px 0 36px rgba(0, 0, 0, 0.5);
+}
+
+.glass-header-dark {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(15, 23, 42, 0.35) 75%,
+    rgba(10, 15, 30, 0.50) 100%
+  );
+  backdrop-filter: blur(52px) saturate(240%) brightness(108%);
+  -webkit-backdrop-filter: blur(52px) saturate(240%) brightness(108%);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* Latar Belakang Area Kerja Utama (Main Workspace Frosted Glass) */
+.glass-workspace-dark {
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    rgba(30, 41, 59, 0.25) 0%,
+    rgba(15, 23, 42, 0.45) 50%,
+    rgba(7, 10, 19, 0.65) 100%
+  );
+  backdrop-filter: blur(36px) saturate(200%) contrast(105%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%) contrast(105%);
+  box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* NoteWise Glass Card Tray (Wadah Lempeng Kaca Berbingkai 3D) */
+.glass-card-tray {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(15, 23, 42, 0.40) 100%
+  );
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    0 24px 60px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.35);
+}
+
+.glass-modal-dark {
+  background: rgba(11, 17, 34, 0.88);
+  backdrop-filter: blur(44px) saturate(220%);
+  -webkit-backdrop-filter: blur(44px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 
+    0 40px 90px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Efek Sudut Melipat Khas NoteWise (Curled Sticky Note 3D) */
+.curled-sticky {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border-bottom-right-radius: 4px !important;
+  box-shadow: 
+    0 16px 36px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Lubang sudut yang terkelupas */
+.curled-sticky::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 32px 32px;
+  border-color: transparent transparent #070a13 transparent;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Lipatan kertas yang melengkung ke dalam/atas */
+.curled-sticky::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.25) 100%);
+  border-top-left-radius: 10px;
+  box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.65);
+  z-index: 11;
+  pointer-events: none;
+}
+
+.curled-sticky:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 
+    0 24px 48px -10px rgba(0, 0, 0, 0.85),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Custom Minimal Dark Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Custom Interactive Range Slider Thumb */
+.slider-emerald::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6), 0 2px 5px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.slider-emerald::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.9), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.slider-emerald::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6), 0 2px 5px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
