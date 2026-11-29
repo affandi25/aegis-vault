@@ -46,13 +46,13 @@
 ---
 
 ### 🗄️ TAHAP 4: Backend - Database PostgreSQL & REST API FastAPI
-- [ ] **Langkah 4.1**: Koneksi ke database PostgreSQL `aegis_vault` di port 5432 (dengan auto-fallback ke SQLite).
-- [ ] **Langkah 4.2**: Model ORM tabel `vault_notes` (Zero-Knowledge: HANYA menyimpan ciphertext).
-- [ ] **Langkah 4.3**: Router REST API:
+- [x] **Langkah 4.1**: Koneksi ke database PostgreSQL `aegis_vault` di port 5432 (dengan auto-fallback ke SQLite).
+- [x] **Langkah 4.2**: Model ORM tabel `vault_notes` (Zero-Knowledge: HANYA menyimpan ciphertext).
+- [x] **Langkah 4.3**: Router REST API:
   - `POST /api/crypto/encrypt` & `POST /api/crypto/decrypt`
   - `GET /api/crypto/random-hill-key`
   - CRUD `POST /api/notes`, `GET /api/notes`, `DELETE /api/notes/{id}`
-- [ ] **Langkah 4.4**: Verifikasi endpoint di Swagger UI (`http://127.0.0.1:8000/docs`).
+- [x] **Langkah 4.4**: Verifikasi endpoint di Swagger UI (`http://127.0.0.1:8000/docs`).
 - 🛑 **GATE KONFIRMASI TAHAP 4**: Tunjukkan endpoint API aktif kepada Fandi.
 
 ---

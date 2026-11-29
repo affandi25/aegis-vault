@@ -5,10 +5,10 @@
 ---
 
 ## 🎨 TAHAP 1: Frontend - Layout 3D Glassmorphism & Empty State Brankas
-- [ ] 1. Inisialisasi React (Vite) di `frontend/`, Tailwind CSS v4, dan Lucide Icons.
-- [ ] 2. Konfigurasi tema **3D Cyber-Glassmorphism** (refraksi tebal `blur(48px)`, border 3D berkilau, ambient glow).
-- [ ] 3. Komponen Sidebar Kaca (filter level L1 s/d L4) & Top Bar (pencarian + tombol Catatan Baru).
-- [ ] 4. **Ketentuan Kartu & Empty State**:
+- [x] 1. Inisialisasi React (Vite) di `frontend/`, Tailwind CSS v4, dan Lucide Icons.
+- [x] 2. Konfigurasi tema **3D Cyber-Glassmorphism** (refraksi tebal `blur(48px)`, border 3D berkilau, ambient glow).
+- [x] 3. Komponen Sidebar Kaca (filter level L1 s/d L4) & Top Bar (pencarian + tombol Catatan Baru).
+- [x] 4. **Ketentuan Kartu & Empty State**:
   - Brankas dalam kondisi **murni kosong** di awal (*Empty State* folder minimalis).
   - Kartu dokumen baru HANYA muncul ketika pengguna telah menyimpan catatan.
   - Bentuk dan warna kartu dokumen: Mengadopsi gradasi warna cerah mencolok sesuai tingkat level (bukan kaca polos abu-abu):
@@ -44,13 +44,13 @@
 ---
 
 ## 🗄️ TAHAP 4: Backend - Database PostgreSQL & REST API FastAPI
-- [ ] 1. Koneksi ke database PostgreSQL `aegis_vault` di port 5432 (dengan auto-fallback ke SQLite).
-- [ ] 2. Model ORM tabel `vault_notes` (Zero-Knowledge: HANYA menyimpan ciphertext).
-- [ ] 3. Router REST API:
+- [x] 1. Koneksi ke database PostgreSQL `aegis_vault` di port 5432 (dengan auto-fallback ke SQLite).
+- [x] 2. Model ORM tabel `vault_notes` (Zero-Knowledge: HANYA menyimpan ciphertext).
+- [x] 3. Router REST API:
   - `POST /api/crypto/encrypt` & `POST /api/crypto/decrypt`
   - `GET /api/crypto/random-hill-key`
   - CRUD `POST /api/notes`, `GET /api/notes`, `DELETE /api/notes/{id}`
-- [ ] 4. Verifikasi endpoint di Swagger UI (`http://127.0.0.1:8000/docs`).
+- [x] 4. Verifikasi endpoint di Swagger UI (`http://127.0.0.1:8000/docs`).
 - 🛑 **GATE KONFIRMASI TAHAP 4**: Tunjukkan endpoint API aktif kepada Fandi.
 
 ---
