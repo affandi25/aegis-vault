@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   Trash2
 } from 'lucide-react';
+import { api } from '../services/api';
 
 export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
   if (!isOpen || !note) return null;
@@ -28,20 +29,39 @@ export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
   const [isXRayMode, setIsXRayMode] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleAttemptUnlock = (e) => {
+  const handleAttemptUnlock = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (note.cipher_type === 'VIGENERE' || note.cipher_type === 'PLAYFAIR') {
+    let algo = note.cipher_algorithm || (note.cipher_type ? note.cipher_type.toLowerCase() : 'caesar');
+    let rawKey = shiftInput;
+
+    if (algo === 'caesar') {
+      rawKey = parseInt(shiftInput, 10);
+    } else if (algo === 'vigenere' || algo === 'playfair') {
       if (!keywordInput.trim()) {
         setErrorMessage('Masukkan kata sandi kunci!');
         return;
       }
+      rawKey = keywordInput.trim().toUpperCase();
+    } else if (algo === 'hill') {
+      rawKey = matrixInput;
     }
 
-    setDecryptedText(note.plaintext_demo || note.ciphertext);
-    setIsUnlocked(true);
-    setIsXRayMode(false);
+    try {
+      // Minta backend Python mendekripsi ciphertext menggunakan passkey yang diinput
+      const res = await api.decrypt({
+        algorithm: algo,
+        ciphertext: note.ciphertext,
+        key: rawKey
+      });
+
+      setDecryptedText(res.plaintext);
+      setIsUnlocked(true);
+      setIsXRayMode(false);
+    } catch (err) {
+      setErrorMessage(err.message || 'Kunci passkey salah! Akses ditolak.');
+    }
   };
 
   const handleClose = () => {

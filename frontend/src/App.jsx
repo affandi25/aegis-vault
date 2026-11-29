@@ -1,19 +1,63 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, FolderPlus } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import PinnedStickyCard from './components/PinnedStickyCard';
 import DocumentGridCard from './components/DocumentGridCard';
 import NewNoteModal from './components/NewNoteModal';
 import DecryptModal from './components/DecryptModal';
-import { SECURITY_LEVELS, INITIAL_NOTES } from './data/securityLevels';
+import { SECURITY_LEVELS } from './data/securityLevels';
+import { api } from './services/api';
 
 export default function App() {
-  const [notes, setNotes] = useState(INITIAL_NOTES);
+  const [notes, setNotes] = useState([]);
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   
   const [selectedNote, setSelectedNote] = useState(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+
+  // Ambil data catatan dari backend saat pertama kali dibuka
+  useEffect(() => {
+    async function loadVaultNotes() {
+      try {
+        const data = await api.getNotes();
+        const mapped = data.map((n) => {
+          let secLevel = 'LEVEL_1';
+          let algoName = 'Caesar Cipher';
+          if (n.cipher_algorithm === 'vigenere') {
+            secLevel = 'LEVEL_2';
+            algoName = 'Vigenère Cipher';
+          } else if (n.cipher_algorithm === 'playfair') {
+            secLevel = 'LEVEL_3';
+            algoName = 'Playfair Cipher';
+          } else if (n.cipher_algorithm === 'hill') {
+            secLevel = 'LEVEL_4';
+            algoName = `Hill Cipher (${n.hill_matrix_size || 2}x${n.hill_matrix_size || 2})`;
+          }
+
+          return {
+            id: n.id,
+            title: n.title,
+            ciphertext: n.ciphertext,
+            security_level: secLevel,
+            cipher_type: n.cipher_algorithm.toUpperCase(),
+            cipher_algorithm: n.cipher_algorithm,
+            algorithm_name: algoName,
+            is_pinned: false,
+            created_at: new Date(n.created_at).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            })
+          };
+        });
+        setNotes(mapped);
+      } catch (err) {
+        console.error('Koneksi ke backend belum siap atau offline:', err);
+      }
+    }
+    loadVaultNotes();
+  }, []);
 
   const filteredNotes = useMemo(() => {
     return notes.filter((note) => {
@@ -42,34 +86,19 @@ export default function App() {
     return counts;
   }, [notes]);
 
-  const handleSaveNewNote = (newNoteData) => {
-    const scrambledText = newNoteData.plaintext.toUpperCase().split('').map(c => {
-      if (/[A-Z]/.test(c)) {
-        return String.fromCharCode(((c.charCodeAt(0) - 65 + 3) % 26) + 65);
-      }
-      return c;
-    }).join('');
-
-    const newNote = {
-      id: `vault-${Date.now()}`,
-      title: newNoteData.title,
-      ciphertext: scrambledText,
-      plaintext_demo: newNoteData.plaintext,
-      security_level: newNoteData.security_level,
-      cipher_type: newNoteData.cipher_type,
-      algorithm_name: newNoteData.algorithm_name,
-      key_hint: newNoteData.key_hint,
-      is_pinned: newNoteData.is_pinned,
-      created_at: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-    };
-
+  const handleSaveNewNote = (newNote) => {
     setNotes(prev => [newNote, ...prev]);
   };
 
-  const handleDeleteNote = (noteId) => {
+  const handleDeleteNote = async (noteId) => {
     if (confirm('Yakin ingin menghapus dokumen rahasia ini dari brankas?')) {
-      setNotes(prev => prev.filter(n => n.id !== noteId));
-      setSelectedNote(null);
+      try {
+        await api.deleteNote(noteId);
+        setNotes(prev => prev.filter(n => n.id !== noteId));
+        setSelectedNote(null);
+      } catch (err) {
+        alert(`Gagal menghapus dokumen: ${err.message}`);
+      }
     }
   };
 

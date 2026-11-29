@@ -56,8 +56,12 @@
 ---
 
 ## 🔗 TAHAP 5: Integrasi Penuh & Docker-Ready (Demo Presentasi)
-- [ ] 1. Hubungkan pemanggilan API di Frontend ke endpoint Python FastAPI backend.
-- [ ] 2. Pengujian alur utuh: Tulis catatan -> Python enkripsi -> Simpan ke PostgreSQL -> Kartu berwarna muncul -> Buka dengan kunci -> Teks asli terbuka.
-- [ ] 3. Pembuatan berkas `docker-compose.yml`.
-- [ ] 4. Dokumentasi panduan presentasi dosen di `README.md`.
+**PRINSIP UTAMA TAHAP 5**:
+* 🛑 **ZERO UI REGRESSION**: Tampilan visual NoteWise 3D Glassmorphism (6 ambient glow orbs, glass header, glass-card-tray Opsi A, curled corners) dipertahankan 100% utuh tanpa perubahan CSS/JSX sedikitpun.
+
+- [ ] 1. API Service Client di `frontend/src/services/api.js`.
+- [ ] 2. Integrasi logika data murni ke handler React (`App.jsx`, `NewNoteModal.jsx`, `DecryptModal.jsx`) tanpa menyentuh struktur visual.
+- [ ] 3. Pengujian alur utuh live bersama Fandi (Catatan baru -> Enkripsi Python -> PostgreSQL -> Dekripsi -> X-Ray).
+- [ ] 4. Pembuatan berkas `docker-compose.yml` (multi-container ready).
+- [ ] 5. Dokumentasi panduan presentasi dosen di `README.md`.
 - 🏁 **SELESAI**: Proyek siap dipresentasikan.

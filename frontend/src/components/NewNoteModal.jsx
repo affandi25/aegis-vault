@@ -6,6 +6,7 @@ import {
   Check, 
   RefreshCw 
 } from 'lucide-react';
+import { api } from '../services/api';
 
 export default function NewNoteModal({ isOpen, onClose, onSave }) {
   if (!isOpen) return null;
@@ -35,7 +36,16 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
   ]);
 
   // Tombol bantu generate acak matriks Hill 2x2 yang valid
-  const generateValidHill2x2 = () => {
+  const generateValidHill2x2 = async () => {
+    try {
+      const res = await api.getRandomHillKey(2);
+      if (res && res.matrix) {
+        setHillMatrix2x2(res.matrix);
+        return;
+      }
+    } catch (err) {
+      console.warn('Fallback preset lokal:', err);
+    }
     const validPresets = [
       [[3, 3], [2, 5]], // det = 9
       [[5, 8], [3, 7]], // det = 11
@@ -47,7 +57,7 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
     setHillMatrix2x2(pick);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) {
       alert('Judul dan isi catatan wajib diisi!');
@@ -57,19 +67,27 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
     let currentKeyData = null;
     let algorithmName = 'Caesar Cipher';
     let cipherType = 'CAESAR';
+    let algoParam = 'caesar';
+    let rawKey = caesarShift;
 
     if (securityLevel === 'LEVEL_1') {
       currentKeyData = { shift: parseInt(caesarShift, 10) || 3 };
       algorithmName = 'Caesar Cipher';
       cipherType = 'CAESAR';
+      algoParam = 'caesar';
+      rawKey = parseInt(caesarShift, 10) || 3;
     } else if (securityLevel === 'LEVEL_2') {
       currentKeyData = { keyword: vigenereKey.trim().toUpperCase() || 'KEY' };
       algorithmName = 'Vigenère Cipher';
       cipherType = 'VIGENERE';
+      algoParam = 'vigenere';
+      rawKey = vigenereKey.trim().toUpperCase() || 'KEY';
     } else if (securityLevel === 'LEVEL_3') {
       currentKeyData = { keyword: playfairKey.trim().toUpperCase() || 'CIPHER' };
       algorithmName = 'Playfair Cipher';
       cipherType = 'PLAYFAIR';
+      algoParam = 'playfair';
+      rawKey = playfairKey.trim().toUpperCase() || 'CIPHER';
     } else if (securityLevel === 'LEVEL_4') {
       currentKeyData = { 
         dimension: hillDimension,
@@ -77,20 +95,46 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
       };
       algorithmName = `Hill Cipher (${hillDimension}x${hillDimension})`;
       cipherType = 'HILL';
+      algoParam = 'hill';
+      rawKey = hillDimension === 2 ? hillMatrix2x2 : hillMatrix3x3;
     }
 
-    onSave({
-      title: title.trim(),
-      plaintext: content.trim(),
-      security_level: securityLevel,
-      cipher_type: cipherType,
-      algorithm_name: algorithmName,
-      key_data: currentKeyData,
-      key_hint: keyHint.trim() || 'Tanpa petunjuk',
-      is_pinned: isPinned
-    });
+    try {
+      // 1. Minta backend Python enkripsi teks murni
+      const encResult = await api.encrypt({
+        algorithm: algoParam,
+        plaintext: content.trim(),
+        key: rawKey,
+        hill_matrix_size: hillDimension
+      });
 
-    onClose();
+      // 2. Simpan catatan ke database PostgreSQL (Zero-Knowledge: HANYA ciphertext)
+      const savedDbNote = await api.createNote({
+        title: title.trim(),
+        ciphertext: encResult.ciphertext,
+        cipher_algorithm: algoParam,
+        hill_matrix_size: hillDimension
+      });
+
+      onSave({
+        id: savedDbNote.id,
+        title: savedDbNote.title,
+        ciphertext: savedDbNote.ciphertext,
+        plaintext_demo: content.trim(),
+        security_level: securityLevel,
+        cipher_type: cipherType,
+        cipher_algorithm: algoParam,
+        algorithm_name: algorithmName,
+        key_data: currentKeyData,
+        key_hint: keyHint.trim() || 'Tanpa petunjuk',
+        is_pinned: isPinned,
+        created_at: new Date(savedDbNote.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      });
+
+      onClose();
+    } catch (err) {
+      alert(`Gagal memproses catatan: ${err.message}`);
+    }
   };
 
   return (

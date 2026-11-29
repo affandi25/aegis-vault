@@ -58,8 +58,18 @@
 ---
 
 ### 🔗 TAHAP 5: Integrasi Penuh & Docker-Ready (Demo Presentasi)
-- [ ] **Langkah 5.1**: Hubungkan pemanggilan API di Frontend ke endpoint Python FastAPI backend.
-- [ ] **Langkah 5.2**: Pengujian alur utuh: Tulis catatan -> Python enkripsi -> Simpan ke PostgreSQL -> Kartu berwarna muncul -> Buka dengan kunci -> Teks asli terbuka.
-- [ ] **Langkah 5.3**: Pembuatan berkas `docker-compose.yml`.
-- [ ] **Langkah 5.4**: Dokumentasi panduan presentasi dosen di `README.md`.
+**PRINSIP UTAMA TAHAP 5**:
+* 🛑 **ZERO UI REGRESSION (Dilarang Mengubah Tampilan Visual UI)**: 
+  Seluruh elemen visual NoteWise 3D Glassmorphism (6 titik ambient glow orbs tebal, `glass-header-dark`, `glass-workspace-dark`, `glass-card-tray` Opsi A, curled sticky notes, dan specular light bevel) **DIJAMIN 100% UTUH DAN TIDAK BOLEH BERUBAH 1 PIXEL PUN**.
+* Integrasi HANYA menyentuh fungsi logika JavaScript di dalam handler (`handleSaveNewNote`, `fetchNotes`, `handleAttemptUnlock`, `handleDelete`), TANPA menyentuh struktur JSX, class Tailwind, atau layout visual.
+
+- [ ] **Langkah 5.1**: API Service Client di `frontend/src/services/api.js` (Menyediakan fungsi fetch ke backend).
+- [ ] **Langkah 5.2**: Integrasi Logika Data Murni (Tanpa Sentuh JSX/CSS):
+  - `App.jsx`: Mengambil catatan awal dari PostgreSQL saat mount (`useEffect`), menyimpan catatan ke state tanpa merubah struktur header atau ambient glow.
+  - `NewNoteModal.jsx`: Tombol "Simpan" menembak `api.encrypt()` lalu `api.createNote()` sebelum menutup modal.
+  - `DecryptModal.jsx`: Tombol "Buka Brankas" menembak `api.decrypt()`, tombol "Hapus" menembak `api.deleteNote()`.
+- [ ] **Langkah 5.3**: Pengujian Alur Utuh Bersama Fandi di Browser:
+  - Buat catatan -> Tersimpan di PostgreSQL -> Buka brankas dengan kunci -> Teks asli terbuka.
+- [ ] **Langkah 5.4**: Pembuatan berkas `docker-compose.yml` (PostgreSQL + FastAPI + Vite).
+- [ ] **Langkah 5.5**: Dokumentasi panduan presentasi dosen di `README.md`.
 - 🏁 **SELESAI**: Proyek siap dipresentasikan dengan nilai maksimal.
