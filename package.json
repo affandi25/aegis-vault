@@ -1,0 +1,9 @@
+{
+  "name": "aegisvault-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test:crypto": "pytest backend/tests/test_ciphers.py -v"
+  }
+}
