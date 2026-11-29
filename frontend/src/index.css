@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
-@layer base {
-  body {
-    @apply bg-[#070a13] text-slate-100 h-screen w-screen overflow-hidden antialiased;
-  }
+body {
+  background-color: #070a13;
+  color: #f1f5f9;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* NoteWise 3D Frosted Glassmorphism (Efek Kaca 3D Tebal, Bevel Specular, & Deep Blur) */
