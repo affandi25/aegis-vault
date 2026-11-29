@@ -1,3 +1,4 @@
+import hashlib
 from typing import List, Optional
 # pyrefly: ignore[missing-import]
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -8,6 +9,11 @@ from app.models import VaultNote
 from app.schemas import NoteCreate, NoteResponse
 
 router = APIRouter(prefix="/api/notes", tags=["Vault Documents"])
+
+def compute_key_hash(algo: str, key) -> str:
+    normalized_key = str(key).strip().upper() if isinstance(key, str) else str(key)
+    raw = f"{algo.lower()}:{normalized_key}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 @router.get("", response_model=List[NoteResponse])
 def get_all_notes(
@@ -24,12 +30,16 @@ def get_all_notes(
 
 @router.post("", response_model=NoteResponse, status_code=status.HTTP_201_CREATED)
 def create_note(payload: NoteCreate, db: Session = Depends(get_db)):
+    final_key_hash = payload.key_hash
+    if not final_key_hash and payload.raw_key is not None:
+        final_key_hash = compute_key_hash(payload.cipher_algorithm, payload.raw_key)
+
     new_note = VaultNote(
         title=payload.title,
         ciphertext=payload.ciphertext,
         cipher_algorithm=payload.cipher_algorithm.lower(),
         hill_matrix_size=payload.hill_matrix_size or 2,
-        key_hash=payload.key_hash
+        key_hash=final_key_hash
     )
     db.add(new_note)
     db.commit()

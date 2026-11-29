@@ -21,8 +21,8 @@ export const api = {
     return await res.json();
   },
 
-  // 2. Simpan catatan baru (Zero-Knowledge: Mengirim ciphertext + key_hash)
-  async createNote({ title, ciphertext, cipher_algorithm, hill_matrix_size = 2, key_hash = null }) {
+  // 2. Simpan catatan baru (Zero-Knowledge: Mengirim ciphertext + hash/raw_key)
+  async createNote({ title, ciphertext, cipher_algorithm, hill_matrix_size = 2, key_hash = null, raw_key = null }) {
     const res = await fetch(`${API_BASE_URL}/notes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -31,7 +31,8 @@ export const api = {
         ciphertext,
         cipher_algorithm: cipher_algorithm.toLowerCase(),
         hill_matrix_size,
-        key_hash
+        key_hash,
+        raw_key
       })
     });
     if (!res.ok) {

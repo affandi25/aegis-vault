@@ -34,6 +34,7 @@ class NoteCreate(BaseModel):
     cipher_algorithm: str
     hill_matrix_size: Optional[int] = 2
     key_hash: Optional[str] = None  # SHA-256 hash kunci untuk validasi gembok
+    raw_key: Optional[Union[int, str, List[List[int]]]] = None  # Kunci mentah untuk otomatis di-hash oleh backend jika key_hash belum ada
 
 class NoteResponse(BaseModel):
     id: int
