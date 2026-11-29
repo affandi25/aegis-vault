@@ -1,13 +1,13 @@
 from fastapi import APIRouter, HTTPException, status
-from app.schemas import (
+from ..schemas import (
     EncryptRequest, EncryptResponse,
     DecryptRequest, DecryptResponse,
     RandomHillKeyResponse
 )
-from app.ciphers.caesar import caesar_encrypt, caesar_decrypt
-from app.ciphers.vigenere import vigenere_encrypt, vigenere_decrypt
-from app.ciphers.playfair import playfair_encrypt, playfair_decrypt
-from app.ciphers.hill import hill_encrypt, hill_decrypt, generate_random_hill_key
+from ..ciphers.caesar import caesar_encrypt, caesar_decrypt
+from ..ciphers.vigenere import vigenere_encrypt, vigenere_decrypt
+from ..ciphers.playfair import playfair_encrypt, playfair_decrypt
+from ..ciphers.hill import hill_encrypt, hill_decrypt, generate_random_hill_key
 
 router = APIRouter(prefix="/api/crypto", tags=["Cryptography Engine"])
 

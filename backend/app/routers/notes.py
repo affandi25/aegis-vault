@@ -1,9 +1,9 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from app.database import get_db
-from app.models import VaultNote
-from app.schemas import NoteCreate, NoteResponse
+from ..database import get_db
+from ..models import VaultNote
+from ..schemas import NoteCreate, NoteResponse
 
 router = APIRouter(prefix="/api/notes", tags=["Vault Documents"])
 
