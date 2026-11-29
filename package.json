@@ -2,8 +2,14 @@
   "name": "aegisvault-workspace",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
+    "start": "concurrently -n \"BACKEND,FRONTEND\" -c \"magenta,cyan\" \"cd backend && python -m uvicorn app.main:app --reload --port 8000\" \"npm --prefix frontend run dev\"",
+    "dev": "npm start",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
     "build": "npm --prefix frontend run build",
     "test:crypto": "pytest backend/tests/test_ciphers.py -v"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }
