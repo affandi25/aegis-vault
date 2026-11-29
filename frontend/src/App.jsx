@@ -165,8 +165,8 @@ export default function App() {
         {/* Area Konten Utama */}
         <div className="flex-1 overflow-y-auto p-8">
           
-          {/* KONDISI EMPTY STATE: Brankas Masih Kosong */}
-          {notes.length === 0 ? (
+          {/* KONDISI EMPTY STATE: Jika tidak ada catatan di kategori/filter yang sedang aktif */}
+          {filteredNotes.length === 0 ? (
             <div className="h-full flex items-center justify-center p-4">
               <div className="glass-card-tray max-w-lg w-full p-8 rounded-3xl flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden">
                 <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
@@ -174,9 +174,14 @@ export default function App() {
                   <FolderPlus className="w-8 h-8" />
                 </div>
                 <div className="max-w-sm space-y-1">
-                  <h3 className="text-base font-bold text-white tracking-tight">Brankas Masih Kosong</h3>
+                  <h3 className="text-base font-bold text-white tracking-tight">
+                    {activeFilter === 'ALL' ? 'Brankas Masih Kosong' : `Brankas ${activeFilter.replace('_', ' ')} Kosong`}
+                  </h3>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Belum ada dokumen yang tersimpan. Klik tombol <strong>Catatan Baru</strong> di atas untuk membuat catatan rahasia pertamamu.
+                    {activeFilter === 'ALL' 
+                      ? 'Belum ada dokumen yang tersimpan. Klik tombol Catatan Baru di atas untuk membuat catatan rahasia pertamamu.'
+                      : `Belum ada dokumen yang dienkripsi dengan algoritma ini. Klik tombol Catatan Baru untuk menambahkan catatan.`
+                    }
                   </p>
                 </div>
                 <button 
@@ -184,7 +189,7 @@ export default function App() {
                   className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25 transition-all cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Buat Catatan Pertama</span>
+                  <span>Buat Catatan Sekarang</span>
                 </button>
               </div>
             </div>
