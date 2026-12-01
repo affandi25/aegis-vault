@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, FolderPlus } from 'lucide-react';
+import { Search, Plus, FolderPlus, Contrast } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import PinnedStickyCard from './components/PinnedStickyCard';
 import DocumentGridCard from './components/DocumentGridCard';
@@ -15,6 +15,20 @@ export default function App() {
   
   const [selectedNote, setSelectedNote] = useState(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('aegis_theme') || 'dark');
+
+  useEffect(() => {
+    if (theme === 'brutalism') {
+      document.body.classList.add('theme-brutalism');
+    } else {
+      document.body.classList.remove('theme-brutalism');
+    }
+    localStorage.setItem('aegis_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'brutalism' : 'dark'));
+  };
 
   // Ambil data catatan dari backend saat pertama kali dibuka
   useEffect(() => {
@@ -103,15 +117,15 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-screen h-screen flex overflow-hidden select-none bg-[#070a13] text-slate-100 antialiased">
+    <div className="nb-app-shell relative w-screen h-screen flex overflow-hidden select-none bg-[#070a13] text-slate-100 antialiased">
       
       {/* NoteWise Ambient Glow Lights (Cahaya ambient aktif di balik sidebar, header & workspace pemicu refraksi kaca 3D tebal) */}
-      <div className="pointer-events-none absolute -top-20 -left-20 w-[550px] h-[550px] bg-cyan-400/32 rounded-full blur-[120px] -z-10" />
-      <div className="pointer-events-none absolute top-1/3 -left-10 w-[460px] h-[460px] bg-indigo-500/32 rounded-full blur-[125px] -z-10" />
-      <div className="pointer-events-none absolute -bottom-20 -left-10 w-[480px] h-[480px] bg-emerald-400/28 rounded-full blur-[120px] -z-10" />
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-sky-400/26 rounded-full blur-[130px] -z-10" />
-      <div className="pointer-events-none absolute -top-24 right-1/4 w-[620px] h-[620px] bg-amber-400/22 rounded-full blur-[140px] -z-10" />
-      <div className="pointer-events-none absolute -bottom-24 right-10 w-[580px] h-[580px] bg-purple-500/26 rounded-full blur-[135px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute -top-20 -left-20 w-[550px] h-[550px] bg-cyan-400/32 rounded-full blur-[120px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute top-1/3 -left-10 w-[460px] h-[460px] bg-indigo-500/32 rounded-full blur-[125px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute -bottom-20 -left-10 w-[480px] h-[480px] bg-emerald-400/28 rounded-full blur-[120px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-sky-400/26 rounded-full blur-[130px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute -top-24 right-1/4 w-[620px] h-[620px] bg-amber-400/22 rounded-full blur-[140px] -z-10" />
+      <div className="nb-orb pointer-events-none absolute -bottom-24 right-10 w-[580px] h-[580px] bg-purple-500/26 rounded-full blur-[135px] -z-10" />
 
       {/* Kolom Kiri: Sidebar Kaca Gelap Transparan */}
       <Sidebar 
@@ -127,8 +141,8 @@ export default function App() {
         {/* Header Atas Kaca Gelap Transparan NoteWise (Efek 3D Glass) */}
         <header className="glass-header-dark h-16 flex-shrink-0 px-8 flex items-center justify-between gap-4 relative overflow-hidden">
           {/* Specular Light Reflection at Top Edge */}
-          <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          <div className="nb-specular pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+          <div className="nb-specular pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           <div className="relative z-10">
             <h2 className="text-base font-bold text-white tracking-tight drop-shadow-sm">
@@ -139,22 +153,33 @@ export default function App() {
             </p>
           </div>
 
-          {/* Kolom Pencarian & Tombol Tambah Catatan */}
+          {/* Kolom Pencarian, Tombol Ganti Tema & Tombol Tambah Catatan */}
           <div className="flex items-center gap-3 relative z-10">
             <div className="relative w-64 md:w-80">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="nb-search-icon w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input 
                 type="text"
                 placeholder="Cari catatan rahasia..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3.5 py-2 rounded-2xl text-xs bg-white/8 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:bg-white/12 focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/30 backdrop-blur-xl transition-all font-medium shadow-xs"
+                className="nb-search w-full pl-9 pr-3.5 py-2 rounded-2xl text-xs bg-white/8 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:bg-white/12 focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/30 backdrop-blur-xl transition-all font-medium shadow-xs"
               />
             </div>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Aktifkan Tema Neo-Brutalism' : 'Kembali ke Tema Dark Glassmorphism'}
+              title={theme === 'dark' ? 'Ganti ke Neo-Brutalism' : 'Ganti ke Dark Glassmorphism'}
+              className="nb-theme-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold bg-white/8 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white backdrop-blur-xl active:scale-95 transition-all cursor-pointer"
+            >
+              <Contrast className="w-3.5 h-3.5" />
+              <span>{theme === 'dark' ? 'Neo-Brutal' : 'Dark Glass'}</span>
+            </button>
+
             <button 
               onClick={() => setIsNewModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer font-sans border border-white/25"
+              className="nb-primary-btn flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer font-sans border border-white/25"
             >
               <Plus className="w-4 h-4" />
               <span>Catatan Baru</span>
@@ -169,8 +194,8 @@ export default function App() {
           {filteredNotes.length === 0 ? (
             <div className="h-full flex items-center justify-center p-4">
               <div className="glass-card-tray max-w-lg w-full p-8 rounded-3xl flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden">
-                <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-400 shadow-xl shadow-cyan-500/15 backdrop-blur-md">
+                <div className="nb-specular pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                <div className="nb-empty-icon w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-400 shadow-xl shadow-cyan-500/15 backdrop-blur-md">
                   <FolderPlus className="w-8 h-8" />
                 </div>
                 <div className="max-w-sm space-y-1">
@@ -186,7 +211,7 @@ export default function App() {
                 </div>
                 <button 
                   onClick={() => setIsNewModalOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25 transition-all cursor-pointer shadow-sm"
+                  className="nb-empty-btn flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25 transition-all cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Buat Catatan Sekarang</span>
@@ -198,7 +223,7 @@ export default function App() {
               {/* Catatan Sematan (Curled Sticky Notes Khas NoteWise) */}
               {pinnedNotes.length > 0 && (
                 <section className="space-y-3">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <p className="nb-section-label text-xs font-semibold text-slate-400 uppercase tracking-wider">
                     Catatan Sematan
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -217,18 +242,18 @@ export default function App() {
               {regularNotes.length > 0 && (
                 <section className="glass-card-tray p-6 rounded-3xl relative overflow-hidden space-y-4">
                   {/* Specular Light Reflection at Top Edge */}
-                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                  <div className="nb-specular pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
 
                   <div className="flex items-center justify-between pb-1">
                     <div className="flex items-center gap-2.5">
                       <p className="text-xs font-bold text-white uppercase tracking-wider">
                         Daftar Catatan Dokumen
                       </p>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-white/10 text-cyan-300 border border-white/15">
+                      <span className="nb-tray-badge text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-white/10 text-cyan-300 border border-white/15">
                         {regularNotes.length} Dokumen
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="nb-tray-status text-[11px] text-slate-400 font-mono">
                       Terenkripsi Zero-Knowledge
                     </span>
                   </div>

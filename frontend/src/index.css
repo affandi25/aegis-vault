@@ -71,7 +71,7 @@ body {
   box-shadow: 
     0 24px 60px -12px rgba(0, 0, 0, 0.75),
     inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.35);
-}
+ }
 
 .glass-modal-dark {
   background: rgba(11, 17, 34, 0.88);
@@ -171,4 +171,691 @@ body {
   border: 2.5px solid #10b981;
   box-shadow: 0 0 12px rgba(16, 185, 129, 0.6), 0 2px 5px rgba(0, 0, 0, 0.4);
   cursor: pointer;
+}
+
+
+/* ==========================================================================
+   NEO-BRUTALISM DUAL-THEME (Isolated strictly under body.theme-brutalism)
+   Palette: White #FFFFFF | Paper #F8FAFC | Ink #111827 | Lime #C7F000
+   Zero Regression: Dark Glassmorphism remains 100% untouched when inactive.
+   ========================================================================== */
+
+body.theme-brutalism {
+  background-color: #F8FAFC;
+  color: #111827;
+}
+
+body.theme-brutalism .nb-app-shell {
+  background-color: #F8FAFC !important;
+  color: #111827 !important;
+}
+
+/* Matikan ambient orbs & specular blur lines */
+body.theme-brutalism .nb-orb,
+body.theme-brutalism .nb-specular {
+  display: none !important;
+}
+
+/* --- SIDEBAR --- */
+body.theme-brutalism .glass-sidebar-dark {
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 3px solid #111827 !important;
+  box-shadow: none !important;
+  color: #111827 !important;
+}
+
+body.theme-brutalism .glass-sidebar-dark h1 {
+  color: #111827 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+body.theme-brutalism .glass-sidebar-dark p {
+  color: #4B5563 !important;
+}
+
+body.theme-brutalism .nb-brand-icon {
+  background: #C7F000 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  color: #111827 !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  backdrop-filter: none !important;
+}
+
+body.theme-brutalism .nb-brand-icon svg {
+  filter: none !important;
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-sidebar-label {
+  color: #111827 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .nb-nav-item {
+  border-radius: 8px !important;
+  border: 2px solid transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  color: #111827 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+
+body.theme-brutalism .nb-nav-item p {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-nav-item .nb-nav-sublabel {
+  color: #4B5563 !important;
+}
+
+body.theme-brutalism .nb-nav-item:hover {
+  background: #F1F5F9 !important;
+  border-color: #111827 !important;
+}
+
+body.theme-brutalism .nb-nav-item[data-active="true"] {
+  background: #C7F000 !important;
+  border: 2px solid #111827 !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-brutalism .nb-nav-item[data-active="true"] .nb-nav-sublabel {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-nav-dot {
+  border: 1.5px solid #111827 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+body.theme-brutalism .nb-nav-count {
+  background: #111827 !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #111827 !important;
+  border-radius: 6px !important;
+  font-weight: 700 !important;
+}
+
+body.theme-brutalism .nb-nav-item[data-active="true"] .nb-nav-count {
+  background: #111827 !important;
+  color: #C7F000 !important;
+}
+
+body.theme-brutalism .nb-sidebar-footer {
+  border-top: 2.5px solid #111827 !important;
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-footer-lock {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-footer-badge {
+  background: #111827 !important;
+  color: #C7F000 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0px #C7F000 !important;
+}
+
+/* --- HEADER TOP BAR --- */
+body.theme-brutalism .glass-header-dark {
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 3px solid #111827 !important;
+  box-shadow: none !important;
+}
+
+body.theme-brutalism .glass-header-dark h2 {
+  color: #111827 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .glass-header-dark p {
+  color: #4B5563 !important;
+}
+
+body.theme-brutalism .nb-search-icon {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-search {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  backdrop-filter: none !important;
+}
+
+body.theme-brutalism .nb-search::placeholder {
+  color: #6B7280 !important;
+}
+
+body.theme-brutalism .nb-search:focus {
+  box-shadow: 3px 3px 0px #C7F000 !important;
+  border-color: #111827 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+/* Tombol Ganti Tema di Header */
+body.theme-brutalism .nb-theme-btn {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  backdrop-filter: none !important;
+  font-weight: 700 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+
+body.theme-brutalism .nb-theme-btn:hover {
+  background: #C7F000 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-theme-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0px #111827 !important;
+}
+
+/* Tombol Utama (+ Catatan Baru, Simpan, Buka Brankas) */
+body.theme-brutalism .nb-primary-btn {
+  background: #C7F000 !important;
+  background-image: none !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  font-weight: 800 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+
+body.theme-brutalism .nb-primary-btn:hover {
+  background: #D4FF1A !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-primary-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0px #111827 !important;
+}
+
+/* --- WORKSPACE & CARD TRAY --- */
+body.theme-brutalism .glass-workspace-dark {
+  background-color: #F8FAFC !important;
+  background-image: radial-gradient(rgba(17, 24, 39, 0.14) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-brutalism .nb-section-label {
+  color: #111827 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .glass-card-tray {
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 3px solid #111827 !important;
+  border-radius: 10px !important;
+  box-shadow: 6px 6px 0px #111827 !important;
+}
+
+body.theme-brutalism .glass-card-tray > div p,
+body.theme-brutalism .glass-card-tray h3 {
+  color: #111827 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .nb-tray-badge {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .nb-tray-status {
+  color: #111827 !important;
+  font-weight: 700 !important;
+}
+
+/* Empty State Brutalist */
+body.theme-brutalism .nb-empty-icon {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  border: 2.5px solid #111827 !important;
+  border-radius: 10px !important;
+  box-shadow: 4px 4px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-empty-btn {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .nb-empty-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-empty-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #111827 !important;
+}
+
+/* --- KARTU DOKUMEN & KARTU SEMATAN (MULTI-WARNA FLAT SOLID) --- */
+body.theme-brutalism .curled-sticky::before,
+body.theme-brutalism .curled-sticky::after {
+  display: none !important;
+}
+
+body.theme-brutalism .nb-card {
+  background-image: none !important;
+  border: 2.5px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 4px 4px 0px #111827 !important;
+  color: #111827 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+body.theme-brutalism .nb-card:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 6px 6px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-card:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+/* Pembedaan Kartu Sematan (Pinned): Border 3px & Shadow Ekstra 6px */
+body.theme-brutalism .nb-pinned {
+  border: 3px solid #111827 !important;
+  box-shadow: 6px 6px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-pinned:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 8px 8px 0px #111827 !important;
+}
+
+/* Flat Solid Colors per Security Level */
+body.theme-brutalism .nb-card[data-level="LEVEL_1"] {
+  background-color: #C7F000 !important;
+}
+
+body.theme-brutalism .nb-card[data-level="LEVEL_2"] {
+  background-color: #7DD3FC !important;
+}
+
+body.theme-brutalism .nb-card[data-level="LEVEL_3"] {
+  background-color: #D8B4FE !important;
+}
+
+body.theme-brutalism .nb-card[data-level="LEVEL_4"] {
+  background-color: #FDA4AF !important;
+}
+
+body.theme-brutalism .nb-card-badge {
+  background: #111827 !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #111827 !important;
+  border-radius: 4px !important;
+  backdrop-filter: none !important;
+}
+
+body.theme-brutalism .nb-card[data-level="LEVEL_1"] .nb-card-badge,
+body.theme-brutalism .nb-pinned .nb-card-badge {
+  color: #C7F000 !important;
+}
+
+body.theme-brutalism .nb-pinned-lock {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 1.5px solid #111827 !important;
+  border-radius: 4px !important;
+  font-weight: 700 !important;
+}
+
+body.theme-brutalism .nb-pinned-lock svg,
+body.theme-brutalism .nb-card-footer svg,
+body.theme-brutalism .nb-card-action {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-card-algo,
+body.theme-brutalism .nb-card-title {
+  color: #111827 !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+body.theme-brutalism .nb-card-cipher {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  backdrop-filter: none !important;
+}
+
+body.theme-brutalism .nb-card-cipher p {
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+body.theme-brutalism .nb-card-footer {
+  border-top: 2px solid #111827 !important;
+  color: #111827 !important;
+  padding-right: 0 !important;
+  font-weight: 700 !important;
+}
+
+/* --- MODALS (NewNoteModal & DecryptModal) --- */
+body.theme-brutalism .nb-modal-backdrop {
+  background: rgba(17, 24, 39, 0.72) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-brutalism .nb-modal {
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 3px solid #111827 !important;
+  border-radius: 10px !important;
+  box-shadow: 8px 8px 0px #111827 !important;
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-modal-header {
+  background: #F8FAFC !important;
+  border-bottom: 2.5px solid #111827 !important;
+}
+
+body.theme-brutalism .nb-modal h3,
+body.theme-brutalism .nb-modal label,
+body.theme-brutalism .nb-modal span,
+body.theme-brutalism .nb-modal p {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-modal-icon {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+}
+
+body.theme-brutalism .nb-modal-close {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
+}
+
+body.theme-brutalism .nb-modal-close svg {
+  color: #111827 !important;
+  stroke-width: 2.5px !important;
+}
+
+body.theme-brutalism .nb-modal-close:hover {
+  background: #FDA4AF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-modal-close:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #111827 !important;
+}
+
+/* Header DecryptModal: Ikon Gembok & Badge Level Neo-Brutalism */
+body.theme-brutalism .nb-decrypt-lock {
+  background:#C7F000!important;
+  color: #111827!important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0px #C7F000 !important;
+}
+
+body.theme-brutalism .nb-decrypt-lock[data-unlocked="true"] {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-decrypt-badge {
+  border: 1.5px solid #111827 !important;
+  border-radius: 4px !important;
+  color: #111827 !important;
+  font-weight: 800 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-decrypt-badge[data-level="LEVEL_1"] {
+  background: #C7F000 !important;
+}
+
+body.theme-brutalism .nb-decrypt-badge[data-level="LEVEL_2"] {
+  background: #7DD3FC !important;
+}
+
+body.theme-brutalism .nb-decrypt-badge[data-level="LEVEL_3"] {
+  background: #D8B4FE !important;
+}
+
+body.theme-brutalism .nb-decrypt-badge[data-level="LEVEL_4"] {
+  background: #FDA4AF !important;
+}
+
+/* Tombol Kunci Kembali Dokumen */
+body.theme-brutalism .nb-btn-relock {
+  background: #FDE047 !important; /* Kuning atau ganti #C7F000 */
+  color: #111827 !important;
+  padding: 6px 12px;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+  font-weight: 700 !important;
+}
+
+/* Tombol Hapus Dokumen */
+body.theme-brutalism .nb-btn-delete {
+  background: #FDA4AF !important; /* Merah muda pop */
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+  font-weight: 700 !important;
+}
+/* Panel Parameter Kunci Enkripsi (Hijau Lime #C7F000) di NewNoteModal */
+body.theme-brutalism .nb-modal form > div.rounded-2xl.nb-key-panel {
+  background: #C7F000 !important;
+  border: 2.5px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: 4px 4px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-modal .nb-key-panel svg {
+  color: #111827 !important;
+}
+
+body.theme-brutalism .nb-modal .nb-key-panel .border-t {
+  border-color: #111827 !important;
+}
+
+body.theme-brutalism .nb-modal .nb-shift-badge {
+  background: #111827 !important;
+  color: #C7F000 !important;
+  border: 1.5px solid #111827 !important;
+  border-radius: 4px !important;
+}
+
+body.theme-brutalism .nb-modal .nb-key-panel .slider-emerald::-webkit-slider-thumb {
+  background: #FFFFFF !important;
+  border: 2.5px solid #111827 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-modal .nb-key-panel .slider-emerald::-moz-range-thumb {
+  background: #FFFFFF !important;
+  border: 2.5px solid #111827 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-modal input[type="text"],
+body.theme-brutalism .nb-modal input[type="number"],
+body.theme-brutalism .nb-modal textarea {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+}
+
+body.theme-brutalism .nb-modal input::placeholder,
+body.theme-brutalism .nb-modal textarea::placeholder {
+  color: #6B7280 !important;
+}
+
+/* Sub-panel dalam modal */
+body.theme-brutalism .nb-modal form > div.rounded-2xl,
+body.theme-brutalism .nb-modal .space-y-5 > div.rounded-2xl {
+  background: #F8FAFC !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+}
+
+body.theme-brutalism .nb-modal .bg-black\/40,
+body.theme-brutalism .nb-modal .bg-emerald-950\/15,
+body.theme-brutalism .nb-modal .bg-rose-950\/20 {
+  background: #FFFFFF !important;
+  border: 2px solid #111827 !important;
+  color: #111827 !important;
+  border-radius: 6px !important;
+}
+
+/* Tombol Pemilih Level di NewNoteModal */
+body.theme-brutalism .nb-level-btn {
+  background: #FFFFFF !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+body.theme-brutalism .nb-level-btn[data-selected="true"][data-level="LEVEL_1"] {
+  background: #C7F000 !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-level-btn[data-selected="true"][data-level="LEVEL_2"] {
+  background: #7DD3FC !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-level-btn[data-selected="true"][data-level="LEVEL_3"] {
+  background: #D8B4FE !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-level-btn[data-selected="true"][data-level="LEVEL_4"] {
+  background: #FDA4AF !important;
+  box-shadow: 3px 3px 0px #111827 !important;
+}
+
+body.theme-brutalism .nb-modal-footer {
+  border-top: 2px solid #111827 !important;
+}
+
+body.theme-brutalism .nb-modal-cancel {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+}
+
+body.theme-brutalism .nb-modal-cancel:hover {
+  background: #F1F5F9 !important;
+}
+
+/* X-Ray Switch di DecryptModal */
+body.theme-brutalism .nb-xray-bar {
+  background: #F8FAFC !important;
+  border: 2px solid #111827 !important;
+  border-radius: 8px !important;
+}
+
+body.theme-brutalism .nb-xray-group {
+  background: #FFFFFF !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+}
+
+body.theme-brutalism .nb-xray-btn {
+  color: #111827 !important;
+  border-radius: 4px !important;
+}
+
+body.theme-brutalism .nb-xray-btn[data-active="true"] {
+  background: #C7F000 !important;
+  color: #111827 !important;
+  border: 1.5px solid #111827 !important;
+}
+
+body.theme-brutalism .nb-xray-btn-cipher[data-active="true"] {
+  background: #111827 !important;
+  color: #C7F000 !important;
+  border: 1.5px solid #111827 !important;
+}
+
+body.theme-brutalism .nb-xray-btn-cipher[data-active="true"] span,
+body.theme-brutalism .nb-xray-btn-cipher[data-active="true"] svg {
+  color: #C7F000 !important;
+}
+
+/* Slider Thumb Neo-Brutalism */
+body.theme-brutalism .slider-emerald::-webkit-slider-thumb {
+  background: #C7F000 !important;
+  border: 2.5px solid #111827 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+body.theme-brutalism .slider-emerald::-moz-range-thumb {
+  background: #C7F000 !important;
+  border: 2.5px solid #111827 !important;
+  box-shadow: 2px 2px 0px #111827 !important;
+}
+
+/* Scrollbar Neo-Brutalism */
+body.theme-brutalism ::-webkit-scrollbar-thumb {
+  background: #111827;
+  border-radius: 0px;
+}
+
+/* Accessible Focus Ring */
+body.theme-brutalism button:focus-visible,
+body.theme-brutalism input:focus-visible,
+body.theme-brutalism textarea:focus-visible {
+  outline: 2.5px solid #111827;
+  outline-offset: 2px;
 }
