@@ -6,6 +6,7 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -14,6 +15,10 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+    if (isRegister && password !== confirmPassword) {
+      setErrorMessage('Konfirmasi password tidak sama.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const data = isRegister
@@ -30,6 +35,7 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
   const switchMode = () => {
     setMode(isRegister ? 'login' : 'register');
     setErrorMessage('');
+    setConfirmPassword('');
   };
 
   return (
@@ -99,6 +105,26 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+
+          {isRegister && (
+            <div className="field-group">
+              <label htmlFor="auth-password-confirm" className="label">
+                Ulangi password
+              </label>
+              <input
+                id="auth-password-confirm"
+                className="field"
+                type="password"
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="ketik ulang password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+          )}
 
           {errorMessage && (
             <div className="alert" role="alert">
