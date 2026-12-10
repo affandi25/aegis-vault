@@ -49,13 +49,13 @@ Token dikirim pada header `Authorization: Bearer <access_token>`, berlaku 8 jam 
 - `POST /api/notes`: Menyimpan catatan baru (judul, ciphertext, cipher_algorithm, hill_matrix_size, key_hash/raw_key). `owner_id` diisi otomatis dari token.
 - `DELETE /api/notes/{id}`: Menghapus catatan milik sendiri.
 
-### C. Cryptographic Engine Endpoints (`/api/crypto`)
+### C. Cryptographic Engine Endpoints (`/api/crypto`) — WAJIB LOGIN
 - `POST /api/crypto/encrypt`:
-  - Request: `{ "cipher_type": "PLAYFAIR", "plaintext": "RAHASIA", "key": "MONARCHY" }`
-  - Response: `{ "ciphertext": "...", "steps": { ... } }`
+  - Request: `{ "algorithm": "playfair", "plaintext": "RAHASIA", "key": "MONARCHY" }`
+  - Response: `{ "ciphertext": "...", "algorithm": "playfair" }`
 - `POST /api/crypto/decrypt`:
-  - Request: `{ "cipher_type": "HILL", "ciphertext": "POH", "key": [[3, 3], [2, 5]] }`
-  - Response: `{ "plaintext": "ACT", "success": true }`
-- `POST /api/crypto/validate-key`:
-  - Request: `{ "cipher_type": "HILL", "key": [[2, 4], [1, 2]] }`
-  - Response: `{ "valid": false, "determinant": 0, "message": "Determinan tidak memiliki invers modulo 26" }`
+  - Request: `{ "algorithm": "hill", "ciphertext": "POH", "key": [[3, 3], [2, 5]], "note_id": 12 }`
+  - Response: `{ "plaintext": "ACT", "algorithm": "hill" }`
+  - Bila `note_id` diisi, catatan harus milik user yang login (`404` bila bukan miliknya) dan `key_hash` catatan harus cocok dengan kunci (`403` bila salah).
+- `GET /api/crypto/random-hill-key?size=2`: Menghasilkan matriks Hill acak yang invertibel modulo 26 (`size` 2 atau 3).
+

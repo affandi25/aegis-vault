@@ -44,6 +44,13 @@ def verify_password(password: str, password_hash: str, salt: str) -> bool:
     return hmac.compare_digest(digest.hex(), password_hash)
 
 
+def compute_key_hash(algo: str, key) -> str:
+    """SHA-256 fingerprint dari kombinasi algoritma dan kunci."""
+    normalized_key = str(key).strip().upper() if isinstance(key, str) else str(key)
+    raw = f"{algo.lower()}:{normalized_key}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 def create_access_token(user_id: int) -> str:
     payload = {
         "sub": str(user_id),

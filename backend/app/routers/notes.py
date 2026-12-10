@@ -1,4 +1,3 @@
-import hashlib
 from typing import List, Optional
 # pyrefly: ignore[missing-import]
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -7,15 +6,9 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, VaultNote
 from app.schemas import NoteCreate, NoteResponse
-from app.security import get_current_user
+from app.security import compute_key_hash, get_current_user
 
 router = APIRouter(prefix="/api/notes", tags=["Vault Documents"])
-
-
-def compute_key_hash(algo: str, key) -> str:
-    normalized_key = str(key).strip().upper() if isinstance(key, str) else str(key)
-    raw = f"{algo.lower()}:{normalized_key}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def _owned_note(note_id: int, db: Session, owner_id: int) -> VaultNote:

@@ -136,3 +136,70 @@ def test_user_cannot_delete_other_users_note(client):
     # Catatan Alice harus tetap ada.
     still_there = client.get(f"/api/notes/{note['id']}", headers=auth(alice_token))
     assert still_there.status_code == 200
+
+
+def test_crypto_endpoints_require_authentication(client):
+    assert (
+        client.post(
+            "/api/crypto/encrypt",
+            json={"algorithm": "caesar", "plaintext": "HELLO", "key": 3},
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/api/crypto/decrypt",
+            json={"algorithm": "caesar", "ciphertext": "KHOOR", "key": 3},
+        ).status_code
+        == 401
+    )
+    assert client.get("/api/crypto/random-hill-key?size=2").status_code == 401
+
+
+def test_decrypt_rejects_other_users_note(client):
+    alice_token = register(client, "alice_crypto")
+    bob_token = register(client, "bob_crypto")
+    note = make_note(client, alice_token, title="Rahasia Crypto")
+
+    res = client.post(
+        "/api/crypto/decrypt",
+        headers=auth(bob_token),
+        json={
+            "algorithm": "caesar",
+            "ciphertext": "KHOOR ZRUOG",
+            "key": 3,
+            "note_id": note["id"],
+        },
+    )
+    assert res.status_code == 404
+
+
+def test_decrypt_checks_key_hash_for_owner(client):
+    token = register(client, "carol_crypto")
+    note = make_note(client, token, title="Milik Carol")
+
+    wrong = client.post(
+        "/api/crypto/decrypt",
+        headers=auth(token),
+        json={
+            "algorithm": "caesar",
+            "ciphertext": "KHOOR ZRUOG",
+            "key": 5,
+            "note_id": note["id"],
+        },
+    )
+    assert wrong.status_code == 403
+
+    right = client.post(
+        "/api/crypto/decrypt",
+        headers=auth(token),
+        json={
+            "algorithm": "caesar",
+            "ciphertext": "KHOOR ZRUOG",
+            "key": 3,
+            "note_id": note["id"],
+        },
+    )
+    assert right.status_code == 200
+    assert right.json()["plaintext"] == "HELLO WORLD"
+
