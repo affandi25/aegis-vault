@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Loader2, AlertTriangle, Sun, Moon } from 'lucide-react';
+import { Shield, Loader2, AlertTriangle, Check, Sun, Moon } from 'lucide-react';
 import { api } from '../services/api';
 
 export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
@@ -7,20 +7,45 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [adminToken, setAdminToken] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isRegister = mode === 'register';
+  const isReset = mode === 'reset';
+  const needsConfirm = isRegister || isReset;
+  const passwordLabel = isReset ? 'Password baru' : 'Password';
+
+  const subtitle = isReset
+    ? 'Khusus operator. Butuh token reset dari server.'
+    : isRegister
+      ? 'Buat brankas pribadimu. Setiap akun terpisah.'
+      : 'Masuk untuk membuka brankas dokumenmu.';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
-    if (isRegister && password !== confirmPassword) {
+    setNotice('');
+    if (needsConfirm && password !== confirmPassword) {
       setErrorMessage('Konfirmasi password tidak sama.');
       return;
     }
     setIsSubmitting(true);
     try {
+      if (isReset) {
+        await api.adminResetPassword({
+          username: username.trim(),
+          newPassword: password,
+          adminToken: adminToken.trim()
+        });
+        setMode('login');
+        setAdminToken('');
+        setPassword('');
+        setConfirmPassword('');
+        setNotice('Password sudah diganti. Silakan masuk dengan password baru.');
+        return;
+      }
       const data = isRegister
         ? await api.register(username.trim(), password)
         : await api.login(username.trim(), password);
@@ -32,10 +57,12 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
     }
   };
 
-  const switchMode = () => {
-    setMode(isRegister ? 'login' : 'register');
+  const switchMode = (next) => {
+    setMode(next);
     setErrorMessage('');
+    setNotice('');
     setConfirmPassword('');
+    setAdminToken('');
   };
 
   return (
@@ -56,11 +83,7 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
           </div>
           <div>
             <h1 className="auth-title">AegisVault</h1>
-            <p className="auth-sub">
-              {isRegister
-                ? 'Buat brankas pribadimu. Setiap akun terpisah.'
-                : 'Masuk untuk membuka brankas dokumenmu.'}
-            </p>
+            <p className="auth-sub">{subtitle}</p>
           </div>
         </div>
 
@@ -90,23 +113,25 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
 
           <div className="field-group">
             <label htmlFor="auth-password" className="label">
-              Password
+              {passwordLabel}
             </label>
             <input
               id="auth-password"
               className="field"
               type="password"
               required
-              minLength={isRegister ? 8 : 1}
+              minLength={needsConfirm ? 8 : 1}
               maxLength={128}
               autoComplete={isRegister ? 'new-password' : 'current-password'}
-              placeholder={isRegister ? 'minimal 8 karakter' : 'password kamu'}
+              placeholder={
+                isReset ? 'minimal 8 karakter' : isRegister ? 'minimal 8 karakter' : 'password kamu'
+              }
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          {isRegister && (
+          {needsConfirm && (
             <div className="field-group">
               <label htmlFor="auth-password-confirm" className="label">
                 Ulangi password
@@ -126,6 +151,34 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
             </div>
           )}
 
+          {isReset && (
+            <div className="field-group">
+              <label htmlFor="auth-admin-token" className="label">
+                Token admin
+              </label>
+              <input
+                id="auth-admin-token"
+                className="field"
+                type="password"
+                required
+                autoComplete="off"
+                placeholder="token dari ADMIN_RESET_TOKEN"
+                value={adminToken}
+                onChange={(e) => setAdminToken(e.target.value)}
+              />
+              <p className="hint">
+                Token ini dipegang operator, bukan password akun.
+              </p>
+            </div>
+          )}
+
+          {notice && (
+            <div className="alert ok" role="status">
+              <Check size={14} />
+              <span>{notice}</span>
+            </div>
+          )}
+
           {errorMessage && (
             <div className="alert" role="alert">
               <AlertTriangle size={14} />
@@ -140,17 +193,38 @@ export default function AuthModal({ onAuthenticated, theme, onToggleTheme }) {
                 <span>Memproses...</span>
               </>
             ) : (
-              <span>{isRegister ? 'Daftar dan buka brankas' : 'Masuk'}</span>
+              <span>
+                {isReset ? 'Ganti password' : isRegister ? 'Daftar dan buka brankas' : 'Masuk'}
+              </span>
             )}
           </button>
         </form>
 
         <div className="auth-divider">
-          <button type="button" onClick={switchMode} className="text-link">
-            {isRegister
-              ? 'Sudah punya akun? Masuk di sini'
-              : 'Belum punya akun? Daftar di sini'}
-          </button>
+          {isReset ? (
+            <button type="button" onClick={() => switchMode('login')} className="text-link">
+              Kembali ke halaman masuk
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => switchMode(isRegister ? 'login' : 'register')}
+              className="text-link"
+            >
+              {isRegister
+                ? 'Sudah punya akun? Masuk di sini'
+                : 'Belum punya akun? Daftar di sini'}
+            </button>
+          )}
+          {mode === 'login' && (
+            <button
+              type="button"
+              onClick={() => switchMode('reset')}
+              className="text-link auth-forgot"
+            >
+              Lupa password?
+            </button>
+          )}
         </div>
 
         <p className="form-note">

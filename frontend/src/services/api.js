@@ -153,5 +153,18 @@ export const api = {
   async me() {
     const res = await fetch(`${API_BASE_URL}/auth/me`, { headers: authHeaders() });
     return await readJson(res, 'Sesi tidak valid');
+  },
+
+  // 10. Reset password lewat hak operator (butuh ADMIN_RESET_TOKEN di server)
+  async adminResetPassword({ username, newPassword, adminToken }) {
+    const res = await fetch(`${API_BASE_URL}/auth/admin-reset-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Token': adminToken
+      },
+      body: JSON.stringify({ username, new_password: newPassword })
+    });
+    return await readJson(res, 'Reset password gagal', false);
   }
 };

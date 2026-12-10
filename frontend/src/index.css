@@ -635,6 +635,12 @@ textarea {
   margin-top: 1px;
 }
 
+.alert.ok {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 /* ---------- Notes ---------- */
 
 .note-grid {
@@ -887,6 +893,11 @@ textarea {
   padding-top: 14px;
   border-top: 1px solid var(--line);
   text-align: center;
+}
+
+.auth-forgot {
+  display: block;
+  margin: 8px auto 0;
 }
 
 /* ---------- Modal ---------- */
