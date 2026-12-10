@@ -6,19 +6,29 @@
 
 ## 1. Skema Database (PostgreSQL Model)
 
-Tabel: `vault_notes`
+Tabel: `users` — pemilik brankas
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(32) NOT NULL UNIQUE,      -- 3-32 karakter, unik
+    password_hash VARCHAR(128) NOT NULL,       -- PBKDF2-HMAC-SHA256 hex (260.000 iterasi)
+    password_salt VARCHAR(64) NOT NULL,        -- salt acak per user
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Tabel: `vault_notes` — ciphertext milik satu user
 ```sql
 CREATE TABLE vault_notes (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- UUID PostgreSQL native
-    title VARCHAR(255) NOT NULL,                   -- Judul dokumen
-    category VARCHAR(100) DEFAULT 'General',
-    security_level VARCHAR(20) NOT NULL,            -- 'LEVEL_1', 'LEVEL_2', 'LEVEL_3', 'LEVEL_4'
-    cipher_type VARCHAR(20) NOT NULL,               -- 'CAESAR', 'VIGENERE', 'PLAYFAIR', 'HILL'
-    ciphertext TEXT NOT NULL,                       -- Konten terenkripsi murni
-    key_hint VARCHAR(255),                          -- Petunjuk kunci opsional (TIDAK ADA KUNCI ASLI)
-    is_pinned BOOLEAN DEFAULT FALSE,                -- Tampil di baris atas (Sticky Card)
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    id SERIAL PRIMARY KEY,
+    owner_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    ciphertext TEXT NOT NULL,                  -- Konten terenkripsi murni
+    cipher_algorithm VARCHAR(50) NOT NULL,     -- 'caesar', 'vigenere', 'playfair', 'hill'
+    hill_matrix_size INT DEFAULT 2,            -- Khusus Hill Cipher (2x2 atau 3x3)
+    key_hash VARCHAR(64),                      -- SHA-256 fingerprint kunci (bukan kunci asli)
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -26,14 +36,20 @@ CREATE TABLE vault_notes (
 
 ## 2. Definisi Endpoint REST API
 
-### A. Document Management Endpoints (`/api/notes`)
-- `GET /api/notes`: Mengambil daftar seluruh catatan (bisa difilter `?security_level=LEVEL_1` atau `?search=...`).
-- `GET /api/notes/{id}`: Mengambil detail satu catatan (isi berupa ciphertext).
-- `POST /api/notes`: Menyimpan catatan baru (menerima judul, ciphertext, security_level, cipher_type, key_hint, is_pinned).
-- `PUT /api/notes/{id}`: Memperbarui judul/ciphertext catatan yang sudah didekripsi.
-- `DELETE /api/notes/{id}`: Menghapus catatan dari brankas.
+### A. Authentication Endpoints (`/api/auth`)
+- `POST /api/auth/register`: Membuat akun baru. Request `{ "username": "...", "password": "..." }` (password minimal 8 karakter). Response `{ "access_token": "...", "token_type": "bearer", "username": "..." }`. Mengembalikan `409` bila username sudah dipakai.
+- `POST /api/auth/login`: Verifikasi kredensial dan menerbitkan JWT. Response sama dengan register. Mengembalikan `401` bila username/password salah.
+- `GET /api/auth/me`: Mengembalikan `{ "id": ..., "username": "..." }` untuk token yang valid.
 
-### B. Cryptographic Engine Endpoints (`/api/crypto`)
+Token dikirim pada header `Authorization: Bearer <access_token>`, berlaku 8 jam (`JWT_EXPIRE_HOURS`).
+
+### B. Document Management Endpoints (`/api/notes`) — WAJIB LOGIN
+- `GET /api/notes`: Mengambil daftar catatan **milik user yang login** (bisa difilter `?algorithm=caesar` atau `?search=...`).
+- `GET /api/notes/{id}`: Mengambil detail satu catatan. Catatan milik user lain dijawab `404` (bukan `403`) agar keberadaannya tidak bocor.
+- `POST /api/notes`: Menyimpan catatan baru (judul, ciphertext, cipher_algorithm, hill_matrix_size, key_hash/raw_key). `owner_id` diisi otomatis dari token.
+- `DELETE /api/notes/{id}`: Menghapus catatan milik sendiri.
+
+### C. Cryptographic Engine Endpoints (`/api/crypto`)
 - `POST /api/crypto/encrypt`:
   - Request: `{ "cipher_type": "PLAYFAIR", "plaintext": "RAHASIA", "key": "MONARCHY" }`
   - Response: `{ "ciphertext": "...", "steps": { ... } }`

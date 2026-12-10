@@ -1,24 +1,80 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, FolderPlus } from 'lucide-react';
+import { Search, Plus, FolderPlus, LogOut, Loader2, Sun, Moon, AlertTriangle, RefreshCw } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import PinnedStickyCard from './components/PinnedStickyCard';
 import DocumentGridCard from './components/DocumentGridCard';
 import NewNoteModal from './components/NewNoteModal';
 import DecryptModal from './components/DecryptModal';
+import AuthModal from './components/AuthModal';
 import { SECURITY_LEVELS } from './data/securityLevels';
-import { api } from './services/api';
+import { api, setUnauthorizedHandler, tokenStore } from './services/api';
+import { initialTheme, saveTheme } from './services/theme';
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [isBooting, setIsBooting] = useState(true);
   const [notes, setNotes] = useState([]);
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  
+  const [theme, setTheme] = useState(initialTheme);
+  const [loadError, setLoadError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [selectedNote, setSelectedNote] = useState(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
 
-  // Ambil data catatan dari backend saat pertama kali dibuka
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    saveTheme(next);
+  };
+
+  // Sesi kedaluwarsa (401): kosongkan layar dan kembali ke form login.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setNotes([]);
+      setSelectedNote(null);
+      setIsNewModalOpen(false);
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  // Pulihkan sesi dari token di localStorage saat halaman dibuka ulang.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      if (!tokenStore.get()) {
+        setIsBooting(false);
+        return;
+      }
+      try {
+        const me = await api.me();
+        if (!cancelled) setUser({ username: me.username });
+      } catch {
+        tokenStore.clear();
+      } finally {
+        if (!cancelled) setIsBooting(false);
+      }
+    }
+
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Ambil data catatan milik user yang sedang login
+  useEffect(() => {
+    if (!user) return;
+
     async function loadVaultNotes() {
+      setLoadError(null);
       try {
         const data = await api.getNotes();
         const mapped = data.map((n) => {
@@ -53,11 +109,15 @@ export default function App() {
         });
         setNotes(mapped);
       } catch (err) {
-        console.error('Koneksi ke backend belum siap atau offline:', err);
+        setLoadError(
+          err instanceof TypeError
+            ? 'Server tidak merespons. Periksa koneksi lalu coba lagi.'
+            : err.message
+        );
       }
     }
     loadVaultNotes();
-  }, []);
+  }, [user, reloadKey]);
 
   const filteredNotes = useMemo(() => {
     return notes.filter((note) => {
@@ -86,6 +146,9 @@ export default function App() {
     return counts;
   }, [notes]);
 
+  const activeLevel = SECURITY_LEVELS.find((lvl) => lvl.id === activeFilter);
+  const pageTitle = activeFilter === 'ALL' ? 'Semua catatan' : activeLevel?.label;
+
   const handleSaveNewNote = (newNote) => {
     setNotes(prev => [newNote, ...prev]);
   };
@@ -102,168 +165,185 @@ export default function App() {
     }
   };
 
-  return (
-    <div className="relative w-screen h-screen flex overflow-hidden select-none bg-[#070a13] text-slate-100 antialiased">
-      
-      {/* NoteWise Ambient Glow Lights (Cahaya ambient aktif di balik sidebar, header & workspace pemicu refraksi kaca 3D tebal) */}
-      <div className="pointer-events-none absolute -top-20 -left-20 w-[550px] h-[550px] bg-cyan-400/32 rounded-full blur-[120px] -z-10" />
-      <div className="pointer-events-none absolute top-1/3 -left-10 w-[460px] h-[460px] bg-indigo-500/32 rounded-full blur-[125px] -z-10" />
-      <div className="pointer-events-none absolute -bottom-20 -left-10 w-[480px] h-[480px] bg-emerald-400/28 rounded-full blur-[120px] -z-10" />
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-sky-400/26 rounded-full blur-[130px] -z-10" />
-      <div className="pointer-events-none absolute -top-24 right-1/4 w-[620px] h-[620px] bg-amber-400/22 rounded-full blur-[140px] -z-10" />
-      <div className="pointer-events-none absolute -bottom-24 right-10 w-[580px] h-[580px] bg-purple-500/26 rounded-full blur-[135px] -z-10" />
+  const handleLogout = () => {
+    tokenStore.clear();
+    setUser(null);
+    setNotes([]);
+    setSelectedNote(null);
+    setIsNewModalOpen(false);
+    setSearchQuery('');
+    setActiveFilter('ALL');
+  };
 
-      {/* Kolom Kiri: Sidebar Kaca Gelap Transparan */}
-      <Sidebar 
+  if (isBooting) {
+    return (
+      <div className="boot">
+        <Loader2 className="spin" size={18} />
+        <span>Membuka brankas...</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthModal
+        onAuthenticated={setUser}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
+  return (
+    <div className="app">
+      <Sidebar
         activeFilter={activeFilter}
         onSelectFilter={setActiveFilter}
         totalNotes={notes.length}
         countsPerLevel={countsPerLevel}
       />
 
-      {/* Kolom Kanan: Area Kerja Catatan (Latar Belakang Frosted Glass Khusus) */}
-      <main className="glass-workspace-dark flex-1 flex flex-col h-screen overflow-hidden">
-        
-        {/* Header Atas Kaca Gelap Transparan NoteWise (Efek 3D Glass) */}
-        <header className="glass-header-dark h-16 flex-shrink-0 px-8 flex items-center justify-between gap-4 relative overflow-hidden">
-          {/* Specular Light Reflection at Top Edge */}
-          <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-          <div className="relative z-10">
-            <h2 className="text-base font-bold text-white tracking-tight drop-shadow-sm">
-              {activeFilter === 'ALL' ? 'Semua Catatan' : activeFilter.replace('_', ' ')}
-            </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Brankas dokumen rahasia terenkripsi NoteWise
-            </p>
+      <main className="workspace">
+        <header className="topbar">
+          <div>
+            <h2 className="page-title">{pageTitle}</h2>
+            <p className="page-sub">Catatan terenkripsi, hanya kamu yang bisa membuka.</p>
           </div>
 
-          {/* Kolom Pencarian & Tombol Tambah Catatan */}
-          <div className="flex items-center gap-3 relative z-10">
-            <div className="relative w-64 md:w-80">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input 
+          <div className="topbar-tools">
+            <div className="search">
+              <Search aria-hidden="true" />
+              <input
                 type="text"
-                placeholder="Cari catatan rahasia..."
+                aria-label="Cari catatan"
+                placeholder="Cari catatan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3.5 py-2 rounded-2xl text-xs bg-white/8 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:bg-white/12 focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/30 backdrop-blur-xl transition-all font-medium shadow-xs"
               />
             </div>
 
-            <button 
-              onClick={() => setIsNewModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer font-sans border border-white/25"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Catatan Baru</span>
+            <button className="btn btn-primary" onClick={() => setIsNewModalOpen(true)}>
+              <Plus size={15} />
+              <span>Catatan baru</span>
             </button>
+
+            <button
+              className="icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+              aria-label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+
+            <div className="user-chip">
+              <span className="user-name" title={user.username}>
+                {user.username}
+              </span>
+              <button
+                className="icon-btn"
+                onClick={handleLogout}
+                title="Keluar dari brankas"
+                aria-label="Keluar dari brankas"
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
           </div>
         </header>
 
-        {/* Area Konten Utama */}
-        <div className="flex-1 overflow-y-auto p-8">
-          
-          {/* KONDISI EMPTY STATE: Jika tidak ada catatan di kategori/filter yang sedang aktif */}
-          {filteredNotes.length === 0 ? (
-            <div className="h-full flex items-center justify-center p-4">
-              <div className="glass-card-tray max-w-lg w-full p-8 rounded-3xl flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden">
-                <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-400 shadow-xl shadow-cyan-500/15 backdrop-blur-md">
-                  <FolderPlus className="w-8 h-8" />
+        <div className="content">
+          <div className="content-inner">
+            {loadError ? (
+              <div className="empty">
+                <div className="empty-mark">
+                  <AlertTriangle size={20} />
                 </div>
-                <div className="max-w-sm space-y-1">
-                  <h3 className="text-base font-bold text-white tracking-tight">
-                    {activeFilter === 'ALL' ? 'Brankas Masih Kosong' : `Brankas ${activeFilter.replace('_', ' ')} Kosong`}
-                  </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {activeFilter === 'ALL' 
-                      ? 'Belum ada dokumen yang tersimpan. Klik tombol Catatan Baru di atas untuk membuat catatan rahasia pertamamu.'
-                      : `Belum ada dokumen yang dienkripsi dengan algoritma ini. Klik tombol Catatan Baru untuk menambahkan catatan.`
-                    }
-                  </p>
+                <div>
+                  <h3 className="empty-title">Gagal memuat catatan</h3>
+                  <p className="empty-text">{loadError}</p>
                 </div>
-                <button 
-                  onClick={() => setIsNewModalOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25 transition-all cursor-pointer shadow-sm"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Buat Catatan Sekarang</span>
+                <button className="btn btn-ghost" onClick={() => setReloadKey((k) => k + 1)}>
+                  <RefreshCw size={15} />
+                  <span>Coba lagi</span>
                 </button>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-8">
-              {/* Catatan Sematan (Curled Sticky Notes Khas NoteWise) */}
-              {pinnedNotes.length > 0 && (
-                <section className="space-y-3">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Catatan Sematan
+            ) : filteredNotes.length === 0 ? (
+              <div className="empty">
+                <div className="empty-mark">
+                  <FolderPlus size={20} />
+                </div>
+                <div>
+                  <h3 className="empty-title">
+                    {activeFilter === 'ALL' ? 'Brankas masih kosong' : `Brankas ${activeLevel?.label} kosong`}
+                  </h3>
+                  <p className="empty-text">
+                    {activeFilter === 'ALL'
+                      ? 'Belum ada dokumen yang tersimpan. Buat catatan rahasia pertamamu.'
+                      : 'Belum ada dokumen yang dienkripsi dengan algoritma ini. Tambahkan catatan baru.'}
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {pinnedNotes.map((note) => (
-                      <PinnedStickyCard 
-                        key={note.id}
-                        note={note}
-                        onSelect={(n) => setSelectedNote(n)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Daftar Catatan dalam Wadah Kaca Berbingkai 3D (Glass Card Tray) */}
-              {regularNotes.length > 0 && (
-                <section className="glass-card-tray p-6 rounded-3xl relative overflow-hidden space-y-4">
-                  {/* Specular Light Reflection at Top Edge */}
-                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-
-                  <div className="flex items-center justify-between pb-1">
-                    <div className="flex items-center gap-2.5">
-                      <p className="text-xs font-bold text-white uppercase tracking-wider">
-                        Daftar Catatan Dokumen
-                      </p>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-white/10 text-cyan-300 border border-white/15">
-                        {regularNotes.length} Dokumen
-                      </span>
+                </div>
+                <button className="btn btn-ghost" onClick={() => setIsNewModalOpen(true)}>
+                  <Plus size={15} />
+                  <span>Buat catatan</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {pinnedNotes.length > 0 && (
+                  <section>
+                    <div className="section-head">
+                      <h3 className="section-title">Disematkan</h3>
+                      <span className="section-meta">{pinnedNotes.length} catatan</span>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-mono">
-                      Terenkripsi Zero-Knowledge
-                    </span>
-                  </div>
+                    <div className="note-grid">
+                      {pinnedNotes.map((note) => (
+                        <PinnedStickyCard
+                          key={note.id}
+                          note={note}
+                          onSelect={(n) => setSelectedNote(n)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {regularNotes.map((note) => (
-                      <DocumentGridCard 
-                        key={note.id}
-                        note={note}
-                        onSelect={(n) => setSelectedNote(n)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
-          )}
-
+                {regularNotes.length > 0 && (
+                  <section>
+                    <div className="section-head">
+                      <h3 className="section-title">Daftar catatan</h3>
+                      <span className="section-meta">{regularNotes.length} dokumen</span>
+                    </div>
+                    <div className="note-grid">
+                      {regularNotes.map((note) => (
+                        <DocumentGridCard
+                          key={note.id}
+                          note={note}
+                          onSelect={(n) => setSelectedNote(n)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Modal Pembuatan Catatan Baru (Dark Glass Dialog) */}
-        <NewNoteModal 
-          isOpen={isNewModalOpen}
-          onClose={() => setIsNewModalOpen(false)}
-          onSave={handleSaveNewNote}
-        />
+        {isNewModalOpen && (
+          <NewNoteModal
+            onClose={() => setIsNewModalOpen(false)}
+            onSave={handleSaveNewNote}
+          />
+        )}
 
-        {/* Modal Dekripsi Sejati (Dark Glass Dialog) */}
-        <DecryptModal 
-          isOpen={Boolean(selectedNote)}
-          note={selectedNote}
-          onClose={() => setSelectedNote(null)}
-          onDelete={handleDeleteNote}
-        />
-
+        {selectedNote && (
+          <DecryptModal
+            note={selectedNote}
+            onClose={() => setSelectedNote(null)}
+            onDelete={handleDeleteNote}
+          />
+        )}
       </main>
     </div>
   );

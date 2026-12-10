@@ -63,3 +63,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Tooling artifacts
+.playwright-mcp/
+graphify-out/
