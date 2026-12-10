@@ -7,11 +7,18 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.schemas import TokenResponse, UserLogin, UserRegister, UserResponse
+from app.schemas import (
+    AdminPasswordReset,
+    TokenResponse,
+    UserLogin,
+    UserRegister,
+    UserResponse,
+)
 from app.security import (
     create_access_token,
     get_current_user,
     hash_password,
+    require_admin_token,
     verify_password,
 )
 
@@ -68,3 +75,21 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def read_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.post(
+    "/admin-reset-password",
+    dependencies=[Depends(require_admin_token)],
+)
+def admin_reset_password(payload: AdminPasswordReset, db: Session = Depends(get_db)):
+    """Reset password milik user mana pun. Hanya untuk operator dengan token env."""
+    user = db.query(User).filter(User.username == payload.username).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Akun tidak ditemukan"
+        )
+
+    user.password_hash, user.password_salt = hash_password(payload.new_password)
+    db.commit()
+    return {"status": "ok", "username": user.username}
+

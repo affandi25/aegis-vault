@@ -48,6 +48,7 @@ Variabel lingkungan yang dipakai (lihat `backend/.env.example`):
 | `JWT_SECRET` | nilai demo | **Wajib diganti** sebelum demo/deploy |
 | `JWT_EXPIRE_HOURS` | `8` | Umur token login |
 | `ALLOW_SIGNUP` | `1` | Set `0` untuk menutup pendaftaran saat demo |
+| `ADMIN_RESET_TOKEN` | kosong | Token operator untuk reset password user. Kosong berarti fitur nonaktif |
 | `CORS_ALLOW_ORIGINS` | `http://localhost:5173,...` | Origin frontend yang diizinkan |
 
 > ⚠️ **Database lama**: skema baru menambah tabel `users` dan kolom `vault_notes.owner_id`.
@@ -73,6 +74,30 @@ Seluruh service (PostgreSQL + FastAPI + Nginx Frontend) akan otomatis terpasang 
 
 ---
 
+## 🔑 Reset Password (Operator)
+
+Tidak ada tombol "lupa password" di aplikasi, karena tanpa email atau pertanyaan keamanan tidak ada cara memverifikasi pemilik akun. Reset dilakukan operator lewat token di `.env` root:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # isi ke ADMIN_RESET_TOKEN
+docker compose up -d backend
+```
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/auth/admin-reset-password \
+  -H "Content-Type: application/json" \
+  -H "X-Admin-Token: <ADMIN_RESET_TOKEN>" \
+  -d '{"username":"diki","new_password":"passwordBaru123"}'
+```
+
+* Token kosong di `.env` berarti endpoint nonaktif dan selalu menjawab `403`.
+* Token dibandingkan dengan `hmac.compare_digest`; salah token juga `403`.
+* Akun tidak ditemukan dijawab `404`, password minimal 8 karakter (`422` bila kurang).
+* Token JWT lama tetap berlaku sampai kedaluwarsa (8 jam); reset password tidak memaksa logout.
+* Alternatif tanpa HTTP: `tools/reset_password.py` (butuh akses database langsung).
+
+---
+
 ## 🧪 Pengujian Unit Test (Pytest)
 Untuk mendemonstrasikan ke dosen penguji bahwa 4 algoritma substitusi 100% akurat
 dan isolasi data antar akun berjalan:
@@ -81,9 +106,9 @@ cd backend
 python -m pytest tests -v
 ```
 * `tests/test_ciphers.py`: 15 test algoritma cipher.
-* `tests/test_auth.py`: 8 test registrasi, login, dan kepemilikan catatan
+* `tests/test_auth.py`: 15 test registrasi, login, kepemilikan catatan, pembatasan `/api/crypto`, dan reset password admin
   (user B tidak bisa membaca atau menghapus catatan user A).
-*(Total: 23/23 unit test LULUS)*
+*(Total: 30/30 unit test LULUS)*
 
 ---
 

@@ -35,6 +35,7 @@ services:
       - JWT_SECRET=${JWT_SECRET:?isi JWT_SECRET di file .env root projek}
       - JWT_EXPIRE_HOURS=${JWT_EXPIRE_HOURS:-8}
       - ALLOW_SIGNUP=${ALLOW_SIGNUP:-1}
+      - ADMIN_RESET_TOKEN=${ADMIN_RESET_TOKEN:-}
       - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "8000:8000"

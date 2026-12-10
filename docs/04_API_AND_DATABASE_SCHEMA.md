@@ -40,6 +40,7 @@ CREATE TABLE vault_notes (
 - `POST /api/auth/register`: Membuat akun baru. Request `{ "username": "...", "password": "..." }` (password minimal 8 karakter). Response `{ "access_token": "...", "token_type": "bearer", "username": "..." }`. Mengembalikan `409` bila username sudah dipakai.
 - `POST /api/auth/login`: Verifikasi kredensial dan menerbitkan JWT. Response sama dengan register. Mengembalikan `401` bila username/password salah.
 - `GET /api/auth/me`: Mengembalikan `{ "id": ..., "username": "..." }` untuk token yang valid.
+- `POST /api/auth/admin-reset-password`: Reset password user mana pun, hanya untuk operator. Header `X-Admin-Token` harus sama dengan env `ADMIN_RESET_TOKEN`. Request `{ "username": "...", "new_password": "..." }`. Balasan `{ "status": "ok", "username": "..." }`; `403` bila token kosong atau salah, `404` bila akun tidak ada. Env kosong berarti fitur nonaktif.
 
 Token dikirim pada header `Authorization: Bearer <access_token>`, berlaku 8 jam (`JWT_EXPIRE_HOURS`).
 

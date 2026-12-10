@@ -203,3 +203,59 @@ def test_decrypt_checks_key_hash_for_owner(client):
     assert right.status_code == 200
     assert right.json()["plaintext"] == "HELLO WORLD"
 
+
+def test_admin_reset_disabled_when_token_not_configured(client, monkeypatch):
+    monkeypatch.delenv("ADMIN_RESET_TOKEN", raising=False)
+    register(client, "frank_off")
+    res = client.post(
+        "/api/auth/admin-reset-password",
+        json={"username": "frank_off", "new_password": "passwordBaru1"},
+    )
+    assert res.status_code == 403
+
+
+def test_admin_reset_rejects_wrong_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_RESET_TOKEN", "token-admin-uji")
+    register(client, "gina_wrong")
+    res = client.post(
+        "/api/auth/admin-reset-password",
+        headers={"X-Admin-Token": "token-salah"},
+        json={"username": "gina_wrong", "new_password": "passwordBaru1"},
+    )
+    assert res.status_code == 403
+
+
+def test_admin_reset_swaps_password(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_RESET_TOKEN", "token-admin-uji")
+    register(client, "hilda_reset")
+
+    res = client.post(
+        "/api/auth/admin-reset-password",
+        headers={"X-Admin-Token": "token-admin-uji"},
+        json={"username": "hilda_reset", "new_password": "passwordBaru1"},
+    )
+    assert res.status_code == 200
+    assert res.json()["username"] == "hilda_reset"
+
+    old = client.post(
+        "/api/auth/login", json={"username": "hilda_reset", "password": PASSWORD}
+    )
+    assert old.status_code == 401
+
+    new = client.post(
+        "/api/auth/login",
+        json={"username": "hilda_reset", "password": "passwordBaru1"},
+    )
+    assert new.status_code == 200
+
+
+def test_admin_reset_unknown_user_returns_404(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_RESET_TOKEN", "token-admin-uji")
+    res = client.post(
+        "/api/auth/admin-reset-password",
+        headers={"X-Admin-Token": "token-admin-uji"},
+        json={"username": "tidak_ada_orang", "new_password": "passwordBaru1"},
+    )
+    assert res.status_code == 404
+
+

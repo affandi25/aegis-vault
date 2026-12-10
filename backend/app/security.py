@@ -9,7 +9,7 @@ from typing import Optional
 # pyrefly: ignore[missing-import]
 import jwt
 # pyrefly: ignore[missing-import]
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 # pyrefly: ignore[missing-import]
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 # pyrefly: ignore[missing-import]
@@ -49,6 +49,19 @@ def compute_key_hash(algo: str, key) -> str:
     normalized_key = str(key).strip().upper() if isinstance(key, str) else str(key)
     raw = f"{algo.lower()}:{normalized_key}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def require_admin_token(x_admin_token: Optional[str] = Header(default=None)) -> None:
+    """Gerbang reset password oleh operator. Env kosong berarti fitur nonaktif."""
+    expected = os.getenv("ADMIN_RESET_TOKEN", "").strip()
+    provided = (x_admin_token or "").strip()
+    # Pesan sama untuk token kosong di env dan token salah, agar tidak membocorkan
+    # apakah fitur sedang aktif.
+    if not expected or not provided or not hmac.compare_digest(provided, expected):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Reset password admin tidak diizinkan",
+        )
 
 
 def create_access_token(user_id: int) -> str:
