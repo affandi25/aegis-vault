@@ -9,7 +9,8 @@ services:
       POSTGRES_PASSWORD: admin123
       POSTGRES_DB: aegis_vault
     ports:
-      - "5432:5432"
+      # Host 5432 sering dipakai container lain; backend tetap konek via db:5432.
+      - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
@@ -31,6 +32,11 @@ services:
         condition: service_healthy
     environment:
       - DATABASE_URL=postgresql+psycopg2://postgres:admin123@db:5432/aegis_vault
+      - JWT_SECRET=${JWT_SECRET:?isi JWT_SECRET di file .env root projek}
+      - JWT_EXPIRE_HOURS=${JWT_EXPIRE_HOURS:-8}
+      - ALLOW_SIGNUP=${ALLOW_SIGNUP:-1}
+      - ADMIN_RESET_TOKEN=${ADMIN_RESET_TOKEN:-}
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "8000:8000"
 

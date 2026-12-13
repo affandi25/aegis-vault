@@ -31,17 +31,22 @@
 |                                                                                       |
 |  ┌─────────────────────────────────────────────────────────────────────────────────┐  |
 |  │ REST API ROUTERS                                                                │  |
-|  │  • /api/notes   : CRUD Dokumen (Create, Read List, Get Detail, Update, Delete) │  |
+|  │  • /api/auth    : Registrasi, Login, Verifikasi Token (JWT)                     │  |
+|  │  • /api/notes   : CRUD Dokumen per pemilik (wajib Bearer token)                 │  |
 |  │  • /api/crypto  : Enkripsi, Dekripsi, Validasi Kunci Determinan Modulo 26       │  |
 |  └──────────────────────────┬───────────────────────────────┬──────────────────────┘  |
 |                             │                               │                         |
 |                             ▼                               ▼                         |
 |  ┌──────────────────────────────────────────────┐ ┌────────────────────────────────┐  |
-|  │ CORE CRYPTOGRAPHIC ENGINE                    │ │ DATA ACCESS LAYER (ORM)        │  |
-|  │  • Level 1: Caesar Cipher Module             │ │  • SQLAlchemy Models           │  |
-|  │  • Level 2: Vigenère Cipher Module           │ │  • Pydantic Validation Schemas │  |
-|  │  • Level 3: Playfair Cipher Module           │ └────────────────┬───────────────┘  |
-|  │  • Level 4: Hill Cipher Module (Matrix 2x2)  │                  │                  |
+|  │ SECURITY LAYER                               │ │ CORE CRYPTOGRAPHIC ENGINE      │  |
+|  │  • PBKDF2-HMAC-SHA256 (260.000 iterasi)      │ │  • Level 1: Caesar Cipher      │  |
+|  │  • JWT HS256, masa aktif 8 jam               │ │  • Level 2: Vigenère Cipher    │  |
+|  │  • get_current_user() → owner scoping        │ │  • Level 3: Playfair Cipher    │  |
+|  └──────────────────────────────────────────────┘ │  • Level 4: Hill Cipher 2x2/3x3│  |
+|                                                   └────────────────┬───────────────┘  |
+|  ┌──────────────────────────────────────────────┐                  │                  |
+|  │ DATA ACCESS LAYER (ORM)                      │                  │                  |
+|  │  • SQLAlchemy Models • Pydantic Validation   │                  │                  |
 |  └──────────────────────────────────────────────┘                  │                  |
 +--------------------------------------------------------------------┼------------------+
                                                                      │
@@ -51,15 +56,21 @@
 |                             (PostgreSQL: aegis_vault)                                 |
 |                                                                                       |
 |  ┌─────────────────────────────────────────────────────────────────────────────────┐  |
+|  │ TABEL: users                                                                    │  |
+|  │  • id (SERIAL Primary Key)                                                      │  |
+|  │  • username (unik, 3-32 karakter)                                               │  |
+|  │  • password_hash + password_salt (PBKDF2, password mentah TIDAK disimpan)       │  |
+|  │  • created_at (TIMESTAMPTZ)                                                     │  |
+|  └─────────────────────────────────────────────────────────────────────────────────┘  |
+|  ┌─────────────────────────────────────────────────────────────────────────────────┐  |
 |  │ TABEL: vault_notes                                                              │  |
-|  │  • id (UUID Primary Key: gen_random_uuid())                                     │  |
+|  │  • id (SERIAL Primary Key)                                                      │  |
+|  │  • owner_id (FK ke users.id, ON DELETE CASCADE)                                 │  |
 |  │  • title (Judul Dokumen)                                                        │  |
-|  │  • category (Kategori: Intel, Server, Finansial, Personal)                       │  |
-|  │  • security_level ('LEVEL_1' | 'LEVEL_2' | 'LEVEL_3' | 'LEVEL_4')               │  |
-|  │  • cipher_type ('CAESAR' | 'VIGENERE' | 'PLAYFAIR' | 'HILL')                     │  |
 |  │  • ciphertext (ISI CATATAN MURNI TERENKRIPSI)                                   │  |
-|  │  • key_hint (Petunjuk kunci opsional)                                           │  |
-|  │  • is_pinned (Status tampil di sticky baris atas)                               │  |
+|  │  • cipher_algorithm ('caesar'|'vigenere'|'playfair'|'hill')                      │  |
+|  │  • hill_matrix_size (2 atau 3, khusus Hill)                                     │  |
+|  │  • key_hash (SHA-256 fingerprint passkey, BUKAN kunci asli)                     │  |
 |  │  • created_at & updated_at (TIMESTAMPTZ)                                        │  |
 |  │                                                                                 │  |
 |  │  ⚠️ PERHATIAN ARSITEKTUR ZERO-KNOWLEDGE:                                        │  |
@@ -70,7 +81,44 @@
 
 ---
 
-## 2. Sequence Diagram: Alur Data Enkripsi (Menyimpan Catatan)
+## 2. Sequence Diagram: Login & Otorisasi (Sesi Pengguna)
+
+```
+[ Pengguna ]          [ Frontend UI ]             [ Backend FastAPI ]         [ DB ]
+     │                       │                             │                      │
+     │ 1. Username+Password  │                             │                      │
+     ├──────────────────────>│ 2. POST /api/auth/login     │                      │
+     │                       ├────────────────────────────>│ 3. SELECT user       │
+     │                       │                             ├─────────────────────>│
+     │                       │                             │ 4. PBKDF2 verify     │
+     │                       │ 5. { access_token (JWT) }   │    (bandingkan hash) │
+     │                       │<────────────────────────────┤<─────────────────────┤
+     │ 6. Token disimpan     │                             │                      │
+     │    di localStorage    │                             │                      │
+     │<──────────────────────┤                             │                      │
+     │                       │                             │                      │
+     │ 7. Buka brankas       │ 8. GET /api/notes           │                      │
+     │                       │    Authorization: Bearer …  │                      │
+     │                       ├────────────────────────────>│ 9. Decode JWT        │
+     │                       │                             │ 10. WHERE owner_id = │
+     │                       │                             │     current_user.id  │
+     │                       │ 11. Hanya catatan miliknya  │<─────────────────────┤
+     │                       │<────────────────────────────┤                      │
+     │                       │                             │                      │
+     │ 12. Token kedaluwarsa │ 13. Request apa pun → 401   │                      │
+     │     / logout          │<────────────────────────────┤                      │
+     │ 14. Kembali ke form   │     token dihapus,          │                      │
+     │     login             │     user state dikosongkan  │                      │
+     │<──────────────────────┤                             │                      │
+```
+
+Catatan: login mengatur **siapa yang boleh melihat daftar catatan**. Passkey per catatan
+tetap menjadi lapisan kedua yang membuka **isi** catatan. Kedua lapisan ini terpisah
+dan tidak saling menggantikan.
+
+---
+
+## 3. Sequence Diagram: Alur Data Enkripsi (Menyimpan Catatan)
 
 ```
 [ Pengguna ]          [ Frontend UI ]             [ Backend FastAPI ]         [ SQLite DB ]
@@ -105,7 +153,7 @@
 
 ---
 
-## 3. Sequence Diagram: Alur Dekripsi & X-Ray Mode (Membuka Catatan)
+## 4. Sequence Diagram: Alur Dekripsi & X-Ray Mode (Membuka Catatan)
 
 ```
 [ Pengguna ]          [ Frontend UI ]             [ Backend FastAPI ]         [ SQLite DB ]
