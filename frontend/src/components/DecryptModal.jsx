@@ -1,23 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  X,
-  Lock,
-  Unlock,
-  Key,
-  Binary,
-  FileText,
+import React, { useState } from 'react';
+import { 
+  X, 
+  Lock, 
+  Unlock, 
+  Key, 
+  Binary, 
+  FileText, 
   HelpCircle,
   AlertTriangle,
   Trash2
 } from 'lucide-react';
 import { api } from '../services/api';
 
-export default function DecryptModal({ note, onClose, onDelete }) {
-  const dialogRef = useRef(null);
-  const levelNumber = note.security_level.split('_')[1];
-
+export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
   // State kunci yang diinput user untuk membuka
-  const [shiftInput, setShiftInput] = useState(note.security_level === 'LEVEL_1' ? 3 : 0);
+  const [shiftInput, setShiftInput] = useState(note?.security_level === 'LEVEL_1' ? 3 : 0);
   const [keywordInput, setKeywordInput] = useState('');
   const [matrixInput, setMatrixInput] = useState([
     [3, 3],
@@ -29,16 +26,6 @@ export default function DecryptModal({ note, onClose, onDelete }) {
   const [decryptedText, setDecryptedText] = useState('');
   const [isXRayMode, setIsXRayMode] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (el && !el.open) el.showModal();
-  }, []);
-
-  // Klik di luar panel menutup dialog; Esc ditangani native oleh <dialog>.
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) handleClose();
-  };
 
   const handleAttemptUnlock = async (e) => {
     e.preventDefault();
@@ -84,115 +71,132 @@ export default function DecryptModal({ note, onClose, onDelete }) {
     onClose();
   };
 
+  const badgeTheme = {
+    LEVEL_1: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+    LEVEL_2: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
+    LEVEL_3: 'bg-purple-500/20 text-purple-300 border-purple-400/30',
+    LEVEL_4: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
+  };
+
+  if (!isOpen || !note) return null;
+
   return (
-    <dialog
-      ref={dialogRef}
-      className="modal"
-      onClose={handleClose}
-      onClick={handleBackdropClick}
-      aria-labelledby="decrypt-title"
-    >
-      <div className="modal-panel modal-panel--sm">
-        <div className="modal-head">
-          <div className="modal-head-wrap">
-            <div className={`modal-mark${isUnlocked ? '' : ' modal-mark--accent'}`}>
-              {isUnlocked ? <Unlock size={15} /> : <Lock size={15} />}
+    <div className="nb-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="glass-modal-dark nb-modal w-full max-w-xl rounded-3xl flex flex-col max-h-[90vh] overflow-hidden">
+        
+        {/* Header Modal */}
+        <div className="nb-modal-header px-6 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/30">
+          <div className="flex items-center gap-3">
+            <div data-unlocked={isUnlocked ? 'true' : 'false'} className={`nb-decrypt-lock w-8 h-8 rounded-xl flex items-center justify-center border ${isUnlocked ? 'bg-emerald-500/20 text-emerald-400 border-emerald-400/30' : 'bg-amber-500/15 text-amber-400 border-amber-400/30'}`}>
+              {isUnlocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
             <div>
-              <div className="note-head">
-                <span className="seal" aria-label={`Level ${levelNumber}`}>L{levelNumber}</span>
-                <span className="note-algo">{note.algorithm_name}</span>
+              <div className="flex items-center gap-2">
+                <span data-level={note.security_level} className={`nb-decrypt-badge text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeTheme[note.security_level]}`}>
+                  {note.security_level.replace('_', ' ')}
+                </span>
+                <span className="text-[11px] text-slate-400 font-mono">
+                  {note.algorithm_name}
+                </span>
               </div>
-              <h3 id="decrypt-title" className="modal-title" style={{ marginTop: 4 }}>
-                {note.title}
-              </h3>
+              <h3 className="text-sm font-bold text-white mt-0.5 tracking-tight">{note.title}</h3>
             </div>
           </div>
 
-          <button className="icon-btn" onClick={handleClose} aria-label="Tutup dialog">
-            <X size={16} />
+          <button 
+            onClick={handleClose}
+            className="nb-modal-close w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="modal-body">
+        {/* Body Modal */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+          
+          {/* KONDISI 1: JIKA MASIH TERKUNCI -> MINTA KUNCI */}
           {!isUnlocked ? (
-            <form onSubmit={handleAttemptUnlock} className="field-group">
-              <div className="block">
-                <div className="row-between">
-                  <span className="block-title">
-                    <Lock size={13} />
-                    Ciphertext
+            <form onSubmit={handleAttemptUnlock} className="space-y-5">
+              
+              {/* Box Ciphertext yang Terkunci */}
+              <div className="p-4 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span className="flex items-center gap-1.5 font-mono text-amber-400">
+                    <Lock className="w-3.5 h-3.5" />
+                    STATUS: TERSANDI (CIPHERTEXT)
                   </span>
-                  <span className="hint">Terkunci</span>
+                  <span className="font-mono text-slate-500">Terkunci Rapat</span>
                 </div>
-                <div className="readout readout--cipher">{note.ciphertext}</div>
-                {note.key_hint && (
-                  <p className="hint" style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
-                    <HelpCircle size={13} style={{ flexShrink: 0, marginTop: 2 }} />
-                    <span>Petunjuk kunci: <strong>{note.key_hint}</strong></span>
-                  </p>
-                )}
+                <div className="p-3 rounded-xl bg-black/40 border border-white/5 font-mono text-xs text-slate-300 break-all tracking-wider select-all">
+                  {note.ciphertext}
+                </div>
               </div>
 
-              <div className="block">
-                <div className="block-title">
-                  <Key size={13} />
-                  <span>Masukkan kunci untuk membuka dokumen</span>
+              {/* Petunjuk Kunci (Hint) */}
+              {note.key_hint && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-cyan-950/30 border border-cyan-800/30 text-xs text-cyan-300">
+                  <HelpCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>Petunjuk Kunci: <strong>{note.key_hint}</strong></span>
                 </div>
+              )}
 
+              {/* Form Input Kunci Sesuai Level */}
+              <div className="p-4 rounded-2xl bg-slate-900/40 border border-white/10 space-y-3">
+                <label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-cyan-400" />
+                  Masukkan Kunci Rahasia untuk Membuka Dokumen
+                </label>
+
+                {/* Level 1: Caesar */}
                 {note.cipher_type === 'CAESAR' && (
-                  <div className="field-group">
-                    <div className="row-between">
-                      <span className="label">Pergeseran kunci (shift)</span>
-                      <span className="seal">+{shiftInput}</span>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs text-slate-300">
+                      <span>Pergeseran Kunci (Shift): +{shiftInput}</span>
+                      <span className="text-[11px] text-slate-500">1 - 25</span>
                     </div>
-                    <input
+                    <input 
                       type="range"
                       min="1"
                       max="25"
                       value={shiftInput}
                       onChange={(e) => setShiftInput(parseInt(e.target.value, 10))}
-                      className="range"
-                      aria-label="Pergeseran Caesar"
+                      className="slider-emerald w-full h-2 rounded-lg appearance-none cursor-pointer"
                       style={{
-                        background: `linear-gradient(to right, var(--accent) ${((shiftInput - 1) / 24) * 100}%, var(--surface-3) ${((shiftInput - 1) / 24) * 100}%)`
+                        background: `linear-gradient(to right, #10b981 ${((shiftInput - 1) / 24) * 100}%, #1e293b ${((shiftInput - 1) / 24) * 100}%)`
                       }}
                     />
                   </div>
                 )}
 
+                {/* Level 2 & 3: Vigenere / Playfair */}
                 {(note.cipher_type === 'VIGENERE' || note.cipher_type === 'PLAYFAIR') && (
-                  <div className="field-group">
-                    <label className="label" htmlFor="decrypt-key">Kata sandi kunci</label>
-                    <input
-                      id="decrypt-key"
-                      className="field field--mono"
-                      type="text"
-                      placeholder={`Ketik kata sandi ${note.algorithm_name}...`}
-                      value={keywordInput}
-                      onChange={(e) => setKeywordInput(e.target.value.toUpperCase())}
-                      autoFocus
-                    />
-                  </div>
+                  <input 
+                    type="text"
+                    placeholder={`Ketik kata sandi ${note.algorithm_name}...`}
+                    value={keywordInput}
+                    onChange={(e) => setKeywordInput(e.target.value.toUpperCase())}
+                    className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-950/60 border border-white/10 text-white font-mono uppercase tracking-wider focus:outline-none focus:border-cyan-400"
+                    autoFocus
+                  />
                 )}
 
+                {/* Level 4: Hill Matrix */}
                 {note.cipher_type === 'HILL' && (
-                  <div className="field-group">
-                    <p className="hint">Masukkan 4 angka matriks kunci (2 x 2).</p>
-                    <div className="matrix matrix--2">
-                      {matrixInput.map((row, rIdx) =>
+                  <div className="space-y-2">
+                    <p className="text-[11px] text-slate-400">Masukkan 4 angka matriks kunci ($2 \times 2$):</p>
+                    <div className="grid grid-cols-2 gap-2 w-32">
+                      {matrixInput.map((row, rIdx) => 
                         row.map((val, cIdx) => (
-                          <input
+                          <input 
                             key={`${rIdx}-${cIdx}`}
                             type="number"
-                            aria-label={`Matriks baris ${rIdx + 1} kolom ${cIdx + 1}`}
                             value={val}
                             onChange={(e) => {
                               const next = [...matrixInput.map(inner => [...inner])];
                               next[rIdx][cIdx] = parseInt(e.target.value, 10) || 0;
                               setMatrixInput(next);
                             }}
-                            className="field field--num"
+                            className="w-full text-center py-1.5 rounded-lg text-xs font-mono bg-slate-950/80 border border-white/15 text-rose-300 focus:outline-none focus:border-rose-400"
                           />
                         ))
                       )}
@@ -201,81 +205,106 @@ export default function DecryptModal({ note, onClose, onDelete }) {
                 )}
 
                 {errorMessage && (
-                  <div className="alert" role="alert">
-                    <AlertTriangle size={14} />
-                    <span>{errorMessage}</span>
-                  </div>
+                  <p className="text-xs text-rose-400 flex items-center gap-1 mt-1">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    {errorMessage}
+                  </p>
                 )}
               </div>
 
-              <button type="submit" className="btn btn-primary btn-block">
-                Buka catatan
+              {/* Tombol Eksekusi Buka */}
+              <button 
+                type="submit"
+                className="nb-primary-btn w-full py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-cyan-500/25 active:scale-95 transition-all cursor-pointer font-sans"
+              >
+                Buka Brankas Catatan
               </button>
             </form>
           ) : (
-            <div className="field-group">
-              <div className="row-between">
-                <span className="label">Mode tampilan</span>
-                <div className="segmented">
+            /* KONDISI 2: JIKA SUDAH TERBUKA -> TAMPILKAN TEKS & SAKLAR X-RAY */
+            <div className="space-y-5">
+              
+              {/* Saklar Futuristik X-Ray Mode */}
+              <div className="nb-xray-bar flex items-center justify-between p-2 rounded-xl bg-slate-900/60 border border-white/10">
+                <span className="text-xs font-semibold text-slate-300 pl-2">Mode Tampilan:</span>
+                <div className="nb-xray-group flex items-center gap-1 bg-black/40 p-1 rounded-lg border border-white/5 text-xs font-medium">
                   <button
                     type="button"
-                    aria-pressed={!isXRayMode}
+                    data-active={!isXRayMode ? 'true' : 'false'}
                     onClick={() => setIsXRayMode(false)}
+                    className={`nb-xray-btn flex items-center gap-1.5 px-3 py-1 rounded-md transition-all cursor-pointer ${
+                      !isXRayMode ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-white'
+                    }`}
                   >
-                    <FileText size={12} />
-                    Plaintext
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Plaintext Asli</span>
                   </button>
                   <button
                     type="button"
-                    aria-pressed={isXRayMode}
+                    data-active={isXRayMode ? 'true' : 'false'}
                     onClick={() => setIsXRayMode(true)}
+                    className={`nb-xray-btn nb-xray-btn-cipher flex items-center gap-1.5 px-3 py-1 rounded-md transition-all cursor-pointer ${
+                      isXRayMode ? 'bg-rose-500 text-white font-bold shadow-sm' : 'text-slate-400 hover:text-white'
+                    }`}
                   >
-                    <Binary size={12} />
-                    X-Ray
+                    <Binary className="w-3.5 h-3.5" />
+                    <span>X-Ray (Ciphertext)</span>
                   </button>
                 </div>
               </div>
 
-              <div className="block">
-                <div className="row-between">
-                  <span className="block-title">
-                    {isXRayMode ? 'Ciphertext' : 'Hasil dekripsi'}
+              {/* Tampilan Isi Catatan (Plaintext vs X-Ray) */}
+              <div className="p-5 rounded-2xl bg-slate-950/70 border border-white/15 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className={`font-mono font-semibold ${isXRayMode ? 'text-rose-400' : 'text-emerald-400'}`}>
+                    {isXRayMode ? '● DATA MURNI TERENKRIPSI (CIPHERTEXT):' : '● TEKS HASIL DEKRIPSI DENGAN KUNCI:'}
                   </span>
-                  <span className="hint">{isXRayMode ? 'Raw' : 'Terverifikasi'}</span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    {isXRayMode ? 'RAW CIPHER' : 'VERIFIED PLAIN'}
+                  </span>
                 </div>
-                <div className={`readout${isXRayMode ? ' readout--cipher' : ''}`}>
+
+                <div className={`p-4 rounded-xl border text-sm leading-relaxed whitespace-pre-wrap ${
+                  isXRayMode 
+                    ? 'font-mono text-rose-300 bg-rose-950/20 border-rose-500/20 tracking-wider' 
+                    : 'font-sans text-slate-100 bg-emerald-950/15 border-emerald-500/20'
+                }`}>
                   {isXRayMode ? note.ciphertext : decryptedText}
                 </div>
               </div>
 
-              <div className="modal-foot" style={{ justifyContent: 'space-between' }}>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
+              {/* Actions & Kunci Lagi */}
+              <div className="flex items-center justify-between pt-2">
+                <button 
                   onClick={() => setIsUnlocked(false)}
+                  className="nb-btn-relock flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  <Lock size={13} />
-                  <span>Kunci kembali</span>
+                  <Lock className="w-3.5 h-3.5" />
+                  <span >Kunci Kembali Dokumen</span>
                 </button>
 
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
+                <div className="flex items-center gap-2">
+                  <button  
                     onClick={() => onDelete(note.id)}
+                    className="nb-btn-delete flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer "
                   >
-                    <Trash2 size={13} />
-                    <span>Hapus</span>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span >Hapus Dokumen</span>
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={handleClose}>
-                    Selesai
+                  <button 
+                    onClick={handleClose}
+                    className="nb-modal-cancel px-4 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
+                  >
+                    Selesai Membaca
                   </button>
                 </div>
               </div>
+
             </div>
           )}
+
         </div>
       </div>
-    </dialog>
+    </div>
   );
 }
