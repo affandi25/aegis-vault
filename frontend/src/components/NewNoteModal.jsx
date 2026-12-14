@@ -373,7 +373,7 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
                             value={val}
                             onChange={(e) => {
                               const next = [...hillMatrix2x2.map(inner => [...inner])];
-                              next[rIdx][cIdx] = parseInt(e.target.value, 10) || 0;
+                             next[rIdx][cIdx] = e.target.value === '' ? '' : parseInt(e.target.value, 10);
                               setHillMatrix2x2(next);
                             }}
                             className="w-full text-center py-1.5 rounded-lg text-xs font-mono bg-slate-950/80 border border-white/15 text-rose-300 focus:outline-none focus:border-rose-400"
@@ -402,7 +402,7 @@ export default function NewNoteModal({ isOpen, onClose, onSave }) {
                           value={val}
                           onChange={(e) => {
                             const next = [...hillMatrix3x3.map(inner => [...inner])];
-                            next[rIdx][cIdx] = parseInt(e.target.value, 10) || 0;
+                            next[rIdx][cIdx] = e.target.value === '' ? '' : parseInt(e.target.value, 10);
                             setHillMatrix3x3(next);
                           }}
                           className="w-full text-center py-1 rounded-lg text-xs font-mono bg-slate-950/80 border border-white/15 text-rose-300 focus:outline-none focus:border-rose-400"

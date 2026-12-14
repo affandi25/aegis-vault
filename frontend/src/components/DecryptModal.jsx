@@ -43,7 +43,7 @@ export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
       }
       rawKey = keywordInput.trim().toUpperCase();
     } else if (algo === 'hill') {
-      rawKey = matrixInput;
+      rawKey = matrixInput.map(row => row.map(v => parseInt(v, 10) || 0));
     }
 
     try {
@@ -193,7 +193,7 @@ export default function DecryptModal({ note, isOpen, onClose, onDelete }) {
                             value={val}
                             onChange={(e) => {
                               const next = [...matrixInput.map(inner => [...inner])];
-                              next[rIdx][cIdx] = parseInt(e.target.value, 10) || 0;
+                             next[rIdx][cIdx] = e.target.value === '' ? '' : parseInt(e.target.value, 10);
                               setMatrixInput(next);
                             }}
                             className="w-full text-center py-1.5 rounded-lg text-xs font-mono bg-slate-950/80 border border-white/15 text-rose-300 focus:outline-none focus:border-rose-400"
