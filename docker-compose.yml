@@ -31,7 +31,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:admin123@db:5432/aegis_vault
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg2://postgres:admin123@db:5432/aegis_vault}
       - JWT_SECRET=${JWT_SECRET:?isi JWT_SECRET di file .env root projek}
       - JWT_EXPIRE_HOURS=${JWT_EXPIRE_HOURS:-8}
       - ALLOW_SIGNUP=${ALLOW_SIGNUP:-1}
