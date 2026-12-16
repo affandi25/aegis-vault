@@ -59,13 +59,29 @@ Setelah container selesai berjalan, buka browser:
 * **Aplikasi Web**: `http://localhost:5173`
 * **API Docs (Swagger UI)**: `http://127.0.0.1:8000/docs`
 
-> 💡 **Baru pertama kali menjalankan?** Jika database masih baru/kosong, klik **"Belum punya akun? Daftar di sini"** di halaman login untuk membuat akun brankas pribadimu (username 3–32 karakter, password minimal 8 karakter).
+> 💡 **Baru pertama kali menjalankan?** Anda bisa langsung masuk memakai **Akun Demo** di bawah (otomatis terisi dari `backend/init_db.sql`), atau klik **"Belum punya akun? Daftar di sini"** untuk membuat akun baru (username 3–32 karakter, password minimal 8 karakter).
 
 ### 4. Mematikan Server Docker
 ```bash
 docker compose down
 ```
 *(Data database lokal tetap aman tersimpan selama tidak menambahkan flag `-v`.)*
+
+---
+
+## 🧪 Akun Demo & Kunci Contoh (Siap Uji Setelah Clone)
+
+Saat Docker dijalankan pertama kali dengan database lokal bawaan (`aegis_db`), `backend/init_db.sql` otomatis mengisi 1 akun demo beserta 4 contoh catatan terenkripsi:
+
+* **Username**: `demo`
+* **Password**: `DemoAegis123`
+
+| Catatan Demo | Algoritma | Kunci Passkey Pembuka |
+|---|---|---|
+| Level 1: Uji Coba Caesar | Caesar Cipher | `3` |
+| Level 2: Laporan Vigenere | Vigenère Cipher | `CYBER` |
+| Level 3: Sandi Playfair 5x5 | Playfair Cipher | `MONARCHY` |
+| Level 4: Matriks Hill 2x2 | Hill Cipher (`2×2`) | `[[3, 3], [2, 5]]` |
 
 ---
 
