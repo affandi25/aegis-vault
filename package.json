@@ -6,8 +6,7 @@
     "dev": "npm start",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
-    "build": "npm --prefix frontend run build",
-    "test:crypto": "pytest backend/tests/test_ciphers.py -v"
+    "build": "npm --prefix frontend run build"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
